@@ -1,11 +1,12 @@
 package com.techreier.edrops.calc
 
+import com.techreier.edrops.util.Scope
 import com.techreier.edrops.util.Trace.info
 import com.techreier.edrops.util.Trace.level
 import com.techreier.edrops.util.Trace.trace
 import com.techreier.edrops.util.TraceLevel
-import com.techreier.edrops.util.Scope
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -23,10 +24,10 @@ class OpTest {
         val supportedFunctions = Op.functions.filter { it in calcOps }.toSet()
 
         info(Scope.CALC, Op.toString(Op.basicOperators))
-        info(Scope.CALC,Op.toString(supportedFunctions))
-        info(Scope.CALC,Op.toString(Op.constants))
-        info(Scope.CALC,Op.toString(Op.parenthesis))
-        info(Scope.CALC,Op.toString(Op.variables))
+        info(Scope.CALC, Op.toString(supportedFunctions))
+        info(Scope.CALC, Op.toString(Op.constants))
+        info(Scope.CALC, Op.toString(Op.parenthesis))
+        info(Scope.CALC, Op.toString(Op.variables))
 
 
         assertTrue(Op.basicOperators.isNotEmpty())
@@ -52,50 +53,54 @@ class OpTest {
     @Test
     fun findComparisonOperatorsTest() {
         val ops = CalcDouble().operators
-        assertEquals(Op.GTE, Op.operator(">= 5", 0, ops))
-        assertEquals(Op.LTE, Op.operator("<= 5", 0, ops))
-        assertEquals(Op.EQ, Op.operator("== 5", 0, ops))
-        assertEquals(Op.NEQ, Op.operator("!= 5", 0, ops))
-        assertEquals(Op.GT, Op.operator("> 5", 0, ops))
-        assertEquals(Op.LT, Op.operator("< 5", 0, ops))
+        assertEquals(OpMatch(Op.GTE), Op.operator(">= 5", 0, ops))
+        assertEquals(OpMatch(Op.LTE), Op.operator("<= 5", 0, ops))
+        assertEquals(OpMatch(Op.EQ), Op.operator("== 5", 0, ops))
+        assertEquals(OpMatch(Op.NEQ), Op.operator("!= 5", 0, ops))
+        assertEquals(OpMatch(Op.GT), Op.operator("> 5", 0, ops))
+        assertEquals(OpMatch(Op.LT), Op.operator("< 5", 0, ops))
     }
 
     @Test
     fun findComparisonOperatorsWithoutSpaceTest() {
         val ops = CalcDouble().operators
-        assertEquals(Op.GTE, Op.operator("10>=5", 2, ops))
-        assertEquals(Op.LTE, Op.operator("10<=5", 2, ops))
-        assertEquals(Op.EQ, Op.operator("10==5", 2, ops))
-        assertEquals(Op.NEQ, Op.operator("10!=5", 2, ops))
-        assertEquals(Op.GT, Op.operator("10>5", 2, ops))
-        assertEquals(Op.LT, Op.operator("10<5", 2, ops))
+        assertEquals(OpMatch(Op.GTE), Op.operator("10>=5", 2, ops))
+        assertEquals(OpMatch(Op.LTE), Op.operator("10<=5", 2, ops))
+        assertEquals(OpMatch(Op.EQ), Op.operator("10==5", 2, ops))
+        assertEquals(OpMatch(Op.NEQ), Op.operator("10!=5", 2, ops))
+        assertEquals(OpMatch(Op.GT), Op.operator("10>5", 2, ops))
+        assertEquals(OpMatch(Op.LT), Op.operator("10<5", 2, ops))
     }
 
     @Test
     fun findFunctionAndCaseInsensitiveTest() {
         val ops = CalcDouble().operators
-        assertEquals(Op.SIN, Op.operator("sin(1)", 0, ops))
-        assertEquals(Op.SIN, Op.operator("SIN(1)", 0, ops))
-        assertEquals(Op.SELECT, Op.operator("select(1;2;1)", 0, ops))
-        assertEquals(Op.LOG2, Op.operator("log2(8)", 0, ops))
+        assertEquals(OpMatch(Op.SIN,), Op.operator("sin(1)", 0, ops))
+        assertEquals(OpMatch(Op.SIN), Op.operator("SIN(1)", 0, ops))
+        assertEquals(OpMatch(Op.SELECT), Op.operator("select(1;2;1)", 0, ops))
+        assertEquals(OpMatch(Op.LOG2), Op.operator("log2(8)", 0, ops))
     }
 
     @Test
     fun partialWordShouldNotMatchFunctionTest() {
         val ops = CalcDouble().operators
-        assertNull(Op.operator("sinus(1)", 0, ops))
-        assertNull(Op.operator("selected", 0, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("sinus(1)", 0, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("selected", 0, ops))
     }
 
     @Test
-    fun unknownOrEmptyInputReturnsNullTest() {
+    fun unknownOrEmptyInputReturnsErrorTest() {
         val ops = CalcDouble().operators
-
-        assertNull(Op.operator("", 0, ops))
-        assertNull(Op.operator("123", 0, ops))
-        assertNull(Op.operator("???", 0, ops))
-        assertNull(Op.operator("abc", 3, ops))
+        assertEquals(OpMatch(error = UNKNOWN_OPERATOR, operator = "#"), Op.operator("#", 0, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("", 0, ops))
+        assertEquals(OpMatch(error = UNKNOWN_OPERATOR, operator = "1"), Op.operator("123", 0, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("???", 0, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("abc", 3, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("sing", 0, ops))
+        assertEquals(OpMatch(op = Op.SIN), Op.operator("sin#", 0, ops))
+        assertEquals(OpMatch(error = UNKNOWN_OPERATOR, operator = "#"), Op.operator("sin#", 3, ops))
     }
+
 
     @Test
     fun operatorPrecedenceOrderTest() {
@@ -110,9 +115,9 @@ class OpTest {
     @Test
     fun operatorUnderScoreTest() {
         val ops = CalcDouble().operators
-        assertNull(Op.operator("_si", 0, ops))
-        assertNull(Op.operator("sin_x", 0, ops))
-        assertNotNull(Op.operator("sin", 0, ops))
-        assertNotNull(Op.operator("<=", 0, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("_si", 0, ops))
+        assertEquals(OpMatch(error = UNPARSEABLE), Op.operator("sin_x", 0, ops))
+        assertEquals(OpMatch(Op.SIN), Op.operator("sin", 0, ops))
+        assertEquals(OpMatch(Op.LTE), Op.operator("<=", 0, ops))
     }
 }

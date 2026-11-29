@@ -23,6 +23,7 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
     Trace.info(Scope.PARSE,"Brukerdefinerte variable: ${calc.customVariables}")
     Trace.info(Scope.PARSE,"Predefinerte variable: ${calc.vars}")
     do {
+        var foundOp = OpMatch()
         i1 = pos.index
         while ((i1 < expr.length) && (expr[i1].isWhitespace())) {
             i1++
@@ -48,15 +49,15 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
         } else {
             i2 = pos.index
             if (i2 <= i1) { // Find operator if it exists
-                val foundOp = Op.operator(expr, i1, calc.operators + calc.customVariables)
-                oper = foundOp?.let { Oper(foundOp, pos.index) }
+                foundOp = Op.operator(expr, i1, calc.operators + calc.customVariables)
+                oper = foundOp.op?.let { Oper(it, pos.index) }
             }
         }
 
         if (number == null) {   // Operator (including variables and separators)
 
-            if ((oper == null)) {
-                parseError = ParseError(UNPARSEABLE, i1)
+            if (oper == null) {
+                parseError = ParseError(foundOp.error ?: UNPARSEABLE, i1,foundOp.operator ?: "")
                 return ParseResult(tokens, parseError)
             }
             when (oper.op) {
@@ -71,6 +72,7 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
                     }
                     lastOpType = OpType.SEPARATOR
                 }
+
 
                 Op.LEFTP -> {
                     if (lastOpType == OpType.SEPARATOR) {
