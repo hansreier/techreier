@@ -38,8 +38,6 @@ private const val RADIANS_TO_DEGREES = 180 / PI
 
 class CalcDouble : Calc<Double>() {
     override val type: KClass<Double> = Double::class
- //   var radians: Boolean = true
-
     override val vars: MutableMap<OpI, Double> = mutableMapOf()
 
     init {
@@ -69,7 +67,6 @@ class CalcDouble : Calc<Double>() {
 
     override fun set(op: OpI) {
         operators += op
-        vars[op] = 0.0
         customVariables += op
     }
 
