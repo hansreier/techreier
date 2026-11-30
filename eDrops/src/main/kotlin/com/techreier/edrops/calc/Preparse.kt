@@ -120,6 +120,9 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
                         parseError = ParseError(CONSECUTIVE_UNARY, i1, oper.op.abbrev)
                         return ParseResult(tokens, parseError)
                     }
+                    if (lastOpType == OpType.NUMBER || lastOpType == OpType.SYMBOL || lastOpType == OpType.RIGHTP) {
+                        tokens.add(OperatorToken(Op.MULTIPLY, i1))
+                    }
                     if (oper.op == Op.NEGATE) {
                         lastOpType = OpType.NEGATE
                     } else {
