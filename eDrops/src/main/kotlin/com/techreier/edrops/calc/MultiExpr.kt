@@ -1,5 +1,6 @@
 package com.techreier.edrops.calc
 
+import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.utils.maskComments
 import com.techreier.edrops.calc.utils.sanitize
 import com.techreier.edrops.calc.utils.splitMultiExpr
@@ -67,6 +68,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
     fun calculate() {
         Trace.info(Scope.CALC, "calculating multi expressions")
         exprList.forEach { expr ->
+            Op.RES.prior = DEFAULT_LEVEL
             Trace.info(Scope.CALC, "Expression: ${expr.expr}")
 
             expr.calculate()

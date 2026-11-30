@@ -19,7 +19,7 @@ enum class Op(
     override val abbrev: String,
     override val noArgs: Int,
     override val noResults: Int,
-    override val prior: Int,
+    override var prior: Int,
 ) : OpI {
     GT(">", 2, 1, 6),
     LT("<", 2, 1, 6),
@@ -110,6 +110,7 @@ enum class Op(
         val unaryOperators = setOf(NEGATE, NOT)
         val parenthesis = setOf(LEFTP, RIGHTP)
         val variables = setOf(G, T,  DT, X, DX, Y, DY, Z, U, V, W, M, F, K, P, Q, S, RES, RADIANS)
+        val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE) //not unique list
         val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM) // Functions without arguments is considered as a quasi-constant
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,

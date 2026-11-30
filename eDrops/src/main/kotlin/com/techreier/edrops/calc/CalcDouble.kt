@@ -1,6 +1,8 @@
 package com.techreier.edrops.calc
 
+import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.Op.Companion.basicOperators
+import com.techreier.edrops.calc.Op.Companion.booleanOperators
 import com.techreier.edrops.calc.Op.Companion.constants
 import com.techreier.edrops.calc.Op.Companion.functions
 import com.techreier.edrops.calc.Op.Companion.parenthesis
@@ -97,6 +99,13 @@ class CalcDouble : Calc<Double>() {
         val y: Double
         val arg = stack.iterator()
         val r = ArrayList<Double>()
+
+        //The only way to make Op.RES display either a double number or a boolean
+        Op.RES.prior = when {
+            operator in booleanOperators -> PRIOR_BOOLEAN
+            operator in (variables + customVariables) -> operator.prior
+            else -> DEFAULT_LEVEL
+        }
 
         val radians = this[Op.RADIANS] > 0.5
 
