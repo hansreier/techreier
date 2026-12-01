@@ -42,15 +42,25 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         return calc.result()
     }
 
-    fun calculate() {
+    //Sets the type of the target variable based on the last operator
+    fun setType(op: OpI, variable: OpI) {
+        calc.setType(op, variable)
+    }
+
+    fun calculate():OpI {
+        var lastOperator: OpI = Op.DUMMY
         trace(Scope.CALC, "calculate")
         calc.clear() //clear the stack
         for (t in tokens) {
             when (t) {
                 is NumberToken -> calc.enter(t.argument)
-                is OperatorToken -> calc.operate(t.operator, t.noArgs)
+                is OperatorToken -> {
+                    calc.operate(t.operator, t.noArgs)
+                    lastOperator = t.operator
+                }
             }
         }
+        return lastOperator
     }
 
     fun calc(number: T): T {

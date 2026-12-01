@@ -4,7 +4,7 @@ sealed interface OpI {
     val abbrev: String
     val noArgs: Int
     val noResults: Int
-    val prior: Int
+    var prior: Int
 
     fun isVariable(): Boolean = false
     fun isParenthesis(): Boolean = false

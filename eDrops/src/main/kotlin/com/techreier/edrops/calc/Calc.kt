@@ -1,5 +1,7 @@
 package com.techreier.edrops.calc
 
+import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
+import com.techreier.edrops.calc.Op.Companion.booleanOperators
 import com.techreier.edrops.calc.Op.Companion.variables
 import com.techreier.edrops.util.Trace
 import com.techreier.edrops.exceptions.CalcException
@@ -37,6 +39,16 @@ abstract class Calc<T: Any> {
     abstract operator fun get(op: OpI): T
 
     abstract fun enter(number: Number)
+
+  //  abstract fun setType(op: OpI, variable: OpI)
+
+    fun setType(op: OpI, variable: OpI) {
+        variable.prior = when {
+            op in booleanOperators -> PRIOR_BOOLEAN
+            op in (variables + customVariables) -> op.prior
+            else -> DEFAULT_LEVEL
+        }
+    }
 
     fun enter(number: String) {
         try {

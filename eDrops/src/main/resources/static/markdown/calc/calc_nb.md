@@ -19,8 +19,10 @@ Du har likevel tilgang til logiske operasjoner som returnerer true (1) eller fal
 Du kan regne videre med true og false som om de var vanlige tall.
 De enkle antagelsene er at >=0.5 er true, og <0.5 eller NaN er false.
 Når verdier lagres i en boolsk variabel, normaliseres de til 0 og 1.
-Du definerer variable som boolske, med å la ? være første tegn.
-Predefinerte boolske variable, som `radians`, skrives uten ?.
+Retur typen av utrykket definer variabel type (Boolean eller Double) ved visning.  
+
+Du kan bruke norsk `,` eller engelsk `.` som desimal separator.
+Implisitt multiplikasjon er tillatt i noen vanlige tilfeller.
 
 **Negative tall kan ikke ha mellomrom etter minus.**
 

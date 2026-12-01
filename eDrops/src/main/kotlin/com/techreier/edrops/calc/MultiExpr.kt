@@ -32,7 +32,8 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 if (eqIndex != -1) {
                     val rawVarPart = assignment.substring(0, eqIndex)
                     val variableName = rawVarPart.trim().lowercase()
-                    val existingOp = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                    val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                        ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
 
                     val targetOp = if (existingOp == null) {
                         Trace.info(Scope.PARSE, "new variable: $variableName")
@@ -71,8 +72,9 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             Op.RES.prior = DEFAULT_LEVEL
             Trace.info(Scope.CALC, "Expression: ${expr.expr}")
 
-            expr.calculate()
+            val lastOperator = expr.calculate()
             val target = expr.target
+            expr.setType(lastOperator, target)
             val result = expr.result()
             Trace.info(Scope.CALC, "Resultat: $result")
             expr[target] = result

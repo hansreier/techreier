@@ -19,11 +19,10 @@ However, you still have access to logical operations that return true (1) or fal
 You can continue calculating with true and false as if they were regular numbers.
 The simple assumptions are that >=0.5 is true, and <0.5 or NaN is false.
 When storing values in a Boolean variable, it is normalized to 0 and 1.
-You define boolean variables, by using ? as the first letter.
-Predefined boolean variables, like `radians` are defined without this.  
+The return type of the expression defines the type of variable (Boolean or Double) in output. 
 
 You can use Norwegian `,` or English `.` as the decimal separator.
-Certain rules allow implicit multiplication in specific cases.
+Implisit multiplication is allowed in some common use cases.  
 
 **Negative numbers cannot have a space after minus.**
 
