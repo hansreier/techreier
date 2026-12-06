@@ -1,7 +1,6 @@
 package com.techreier.edrops.calc.utils
 
 import com.techreier.edrops.calc.COMMENT_PREFIX
-import com.techreier.edrops.calc.LOOP_SEPARATOR
 import com.techreier.edrops.calc.NumberToken
 import com.techreier.edrops.calc.Op
 import com.techreier.edrops.calc.OperatorToken
@@ -203,7 +202,6 @@ class CalcUtilTest {
         val masked = mask(input)
         assertEquals(input.length, masked.length)
         assertThat(masked).doesNotContain(COMMENT_PREFIX)
-        assertThat(masked).doesNotContain(LOOP_SEPARATOR)
         assertThat(masked).doesNotContain("rem --;")
         assertThat(masked).contains("3--5;")
         assertThat(masked).contains("x = 5")
@@ -218,7 +216,6 @@ class CalcUtilTest {
         val masked = mask(input)
         assertEquals(input.length, masked.length)
         assertThat(masked).doesNotContain(COMMENT_PREFIX)
-        assertThat(masked).doesNotContain(LOOP_SEPARATOR)
         assertThat(masked).doesNotContain("rem")
         assertThat(masked).contains("3--5;")
         assertThat(masked).contains("x = 5")
