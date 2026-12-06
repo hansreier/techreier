@@ -1,5 +1,7 @@
 package com.techreier.edrops.calc.utils
 
+import com.techreier.edrops.calc.COMMENT_PREFIX
+import com.techreier.edrops.calc.LOOP_SEPARATOR
 import com.techreier.edrops.calc.NumberToken
 import com.techreier.edrops.calc.Op
 import com.techreier.edrops.calc.OperatorToken
@@ -8,6 +10,7 @@ import com.techreier.edrops.util.Trace.debug
 import com.techreier.edrops.util.TraceLevel
 import org.assertj.core.api.Assertions
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNotNull
@@ -163,7 +166,7 @@ class CalcUtilTest {
         val preRange = Range(0, 2)
         val expectedRange = Range(0, 2)
         val range = removeOuterP(preRange, tokens)
-        org.junit.jupiter.api.Assertions.assertEquals(expectedRange, range)
+        assertEquals(expectedRange, range)
     }
 
     @Test
@@ -175,7 +178,7 @@ class CalcUtilTest {
         val preRange = Range(0, 3)
         val expectedRange = Range(2, 1)
         val range = removeOuterP(preRange, tokens)
-        org.junit.jupiter.api.Assertions.assertEquals(expectedRange, range)
+        assertEquals(expectedRange, range)
     }
 
     @Test
@@ -187,6 +190,37 @@ class CalcUtilTest {
         val preRange = Range(0, 4)
         val expectedRange = Range(2, 2)
         val range = removeOuterP(preRange, tokens)
-        org.junit.jupiter.api.Assertions.assertEquals(expectedRange, range)
+        assertEquals(expectedRange, range)
+    }
+
+    @Test
+    fun commentOnSeparateLineTest() {
+        val input = """
+            y = 3--5;
+            // rem --;
+            x = 5
+        """.trimIndent()
+        val masked = mask(input)
+        assertEquals(input.length, masked.length)
+        assertThat(masked).doesNotContain(COMMENT_PREFIX)
+        assertThat(masked).doesNotContain(LOOP_SEPARATOR)
+        assertThat(masked).doesNotContain("rem --;")
+        assertThat(masked).contains("3--5;")
+        assertThat(masked).contains("x = 5")
+    }
+
+    @Test
+    fun commentAtEndOfLineTest() {
+        val input = """
+            y = 3--5; // rem --;
+            x = 5
+        """.trimIndent()
+        val masked = mask(input)
+        assertEquals(input.length, masked.length)
+        assertThat(masked).doesNotContain(COMMENT_PREFIX)
+        assertThat(masked).doesNotContain(LOOP_SEPARATOR)
+        assertThat(masked).doesNotContain("rem")
+        assertThat(masked).contains("3--5;")
+        assertThat(masked).contains("x = 5")
     }
 }
