@@ -83,7 +83,7 @@ class CalcController(
             expr.calculate()
         } catch (e: ParseException) {
             val err = e.parseError
-            logger.warn("feilnøkkel: ${"error.parse." +err.key} operator=${err}")
+            logger.warn("parse error: ${"error.parse." +err.key} operator=${err}")
             val args = arrayOf(err.oper)
             bindingResult.reject("error.parse." + err.key, args, "parse error")
             val errorIndicator = errorIndicator(input.sanitize(), e.parseError)
