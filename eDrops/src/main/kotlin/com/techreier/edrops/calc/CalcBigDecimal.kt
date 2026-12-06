@@ -49,6 +49,11 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         return variable
     }
 
+    override fun bool(value: BigDecimal): Boolean {
+        return (value.compareTo(BigDecimal.ONE) == 0)
+    }
+
+
     //TODO Too simple parsing
     override fun parseValue(input: String): BigDecimal {
         try {

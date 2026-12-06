@@ -46,6 +46,10 @@ class CalcBigInteger : Calc<BigInteger>() {
         return variable
     }
 
+    override fun bool(value: BigInteger): Boolean {
+        return value == BigInteger.ONE
+    }
+
     // TODO Too simple parsing
     override fun parseValue(input: String): BigInteger {
         try {

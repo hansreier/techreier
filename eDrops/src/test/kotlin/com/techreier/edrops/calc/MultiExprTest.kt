@@ -60,6 +60,25 @@ class MultiExprTest {
     }
 
     @Test
+    fun loopTest() {
+
+        val input = """
+            x = 30;
+            repeat;
+                x = x + 1;
+                y = x - 30;
+                print(x; y; y^2);
+            until (x > 35);
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        assertEquals(36.0, expr[Op.X])
+    }
+
+    @Test
     fun noAssigmentTest() {
 
         val input = "sin(90)"

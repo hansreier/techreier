@@ -18,11 +18,12 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             val trimmed = assignment.trim()
             Trace.info(Scope.PARSE, "Multiexpr: $assignment")
             if (trimmed.isEmpty()) return@forEach
-            if (trimmed.startsWith("//")) return@forEach
-            if (trimmed.startsWith(LOOP_SEPARATOR)) {
-                exprList.add(Expr(calc, LOOP_SEPARATOR))
-                return@forEach
-            }
+            if (trimmed.startsWith(COMMENT_PREFIX)) return@forEach
+            //TODO ReierAsk remove permanently
+            //  if (trimmed.startsWith(LOOP_SEPARATOR)) {
+            //      exprList.add(Expr(calc, LOOP_SEPARATOR))
+            //     return@forEach
+            //  }
 
             val eqIndex = assignment.indexOf('=')
             val exprText = assignment.substring(eqIndex + 1)
@@ -68,17 +69,30 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
     fun calculate() {
         Trace.info(Scope.CALC, "calculating multi expressions")
-        exprList.forEach { expr ->
+        var i = 0
+        var from = 0
+        while (i < exprList.size ) {
+            val expr = exprList[i]
+            i++
             Op.RES.prior = DEFAULT_LEVEL
             Trace.info(Scope.CALC, "Expression: ${expr.expr}")
-
-            val lastOperator = expr.calculate()
+            val operator = expr.calculate()
+            if (operator == Op.REPEAT) {
+                Trace.info("Repeat from index=$i")
+                from = i
+            }
+            if (operator == Op.UNTIL) {
+                val stop = expr.bool(expr.result())
+                Trace.info("Until to index=$i stop=$stop")
+                if (!stop) i = from
+            }
             val target = expr.target
-            expr.setType(lastOperator, target)
+            expr.setType(operator, target)
             val result = expr.result()
-            Trace.info(Scope.CALC, "Resultat: $result")
+            Trace.info(Scope.CALC, "Result=$result")
             expr[target] = result
         }
+
     }
 
     operator fun set(op: OpI, value: T) {

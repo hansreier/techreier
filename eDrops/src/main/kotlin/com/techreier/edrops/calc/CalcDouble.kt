@@ -8,6 +8,8 @@ import com.techreier.edrops.calc.Op.Companion.variables
 import com.techreier.edrops.calc.utils.VarType
 import com.techreier.edrops.calc.utils.varType
 import com.techreier.edrops.exceptions.CalcException
+import com.techreier.edrops.util.Scope
+import com.techreier.edrops.util.Trace
 import com.techreier.edrops.util.Trace.err
 import kotlin.Double.Companion.NaN
 import kotlin.collections.contains
@@ -46,7 +48,7 @@ class CalcDouble : Calc<Double>() {
             Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS,
             Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2, Op.SQRT,
             Op.E, Op.PI, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM,
-            Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR
+            Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT
         )
 
         this[Op.RADIANS] = TRUE
@@ -78,6 +80,10 @@ class CalcDouble : Calc<Double>() {
     override operator fun get(op: OpI): Double {
         val variable = vars[op] ?: throw IllegalArgumentException("No variable ${op.abbrev}")
         return variable
+    }
+
+    override fun bool(value: Double): Boolean {
+        return value > 0.5
     }
 
     override fun parseValue(input: String): Double {
@@ -129,50 +135,50 @@ class CalcDouble : Calc<Double>() {
             Op.GT -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if (x - y > tol(x, y)) 1.0 else 0.0)
+                r.add(if (x - y > tol(x, y)) TRUE else FALSE)
             }
 
             Op.LT -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if (y - x > tol(x, y)) 1.0 else 0.0)
+                r.add(if (y - x > tol(x, y)) TRUE else FALSE)
             }
 
             Op.GTE -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if (x - y >= -tol(x, y)) 1.0 else 0.0)
+                r.add(if (x - y >= -tol(x, y)) TRUE else FALSE)
             }
 
             Op.LTE -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if (y - x >= -tol(x, y)) 1.0 else 0.0)
+                r.add(if (y - x >= -tol(x, y)) TRUE else FALSE)
             }
 
             Op.EQ -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if (abs(x - y) <= tol(x, y)) 1.0 else 0.0)
+                r.add(if (abs(x - y) <= tol(x, y)) TRUE else FALSE)
             }
 
             Op.NEQ -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if (!(abs(x - y) <= tol(x, y))) 1.0 else 0.0)
+                r.add(if (!(abs(x - y) <= tol(x, y))) TRUE else FALSE)
             }
 
 
             Op.AND -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if ((x > 0.5) && (y > 0.5))  1.0 else 0.0)
+                r.add(if ((x > 0.5) && (y > 0.5))  TRUE else FALSE)
             }
 
             Op.OR -> {
                 y = arg.next()
                 x = arg.next()
-                r.add(if ((x > 0.5) || (y > 0.5))  1.0 else 0.0)
+                r.add(if ((x > 0.5) || (y > 0.5))  TRUE else FALSE)
             }
 
             Op.NEGATE -> {
@@ -306,16 +312,16 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.TRUE -> {
-                r.add(1.0)
+                r.add(TRUE)
             }
 
             Op.FALSE -> {
-                r.add(0.0)
+                r.add(FALSE)
             }
 
             Op.NOT -> {
                 x = arg.next()
-                r.add(if (x > 0.5) 0.0 else 1.0)
+                r.add(if (x > 0.5) FALSE else TRUE)
             }
 
             Op.SELECT -> { // Mimics an IF statement
@@ -323,6 +329,26 @@ class CalcDouble : Calc<Double>() {
                 val x = arg.next()
                 val flag = arg.next()
                 r.add(if (flag > 0.5) x else y)
+            }
+
+            Op.REPEAT -> {
+                r.add(TRUE)
+            }
+
+            Op.UNTIL -> {
+                x = arg.next()
+                r.add(if (x > 0.5) TRUE else FALSE)
+            }
+
+            Op.PRINT -> {
+                repeat(noArgs) {
+                    val x = arg.next()
+                    Trace.info(Scope.CALC, "value=$x")
+                }
+                r.add(TRUE)
+               // x = arg.next()
+               // Trace.info(Scope.CALC, "value=$x")
+               // r.add(x)
             }
 
             Op.E -> {

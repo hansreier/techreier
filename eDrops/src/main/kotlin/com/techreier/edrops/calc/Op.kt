@@ -88,6 +88,9 @@ enum class Op(
     P("p", 0, 1),
     Q("q", 0, 1),
     S("s", 0, 1),
+    REPEAT("repeat",0,1, PRIOR_BOOLEAN),
+    UNTIL("until", 1,1, PRIOR_BOOLEAN),
+    PRINT("print", -1, 1, PRIOR_BOOLEAN),
     RES("res", 0, 1),
     LEFTP("(", -1, 1, 1),
     RIGHTP(")", -1, 1, 1);
@@ -112,10 +115,11 @@ enum class Op(
         val parenthesis = setOf(LEFTP, RIGHTP)
         val variables = setOf(G, T,  DT, X, DX, Y, DY, Z, U, V, W, M, F, K, P, Q, S, RES, RADIANS)
         val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE) //not unique list
-        val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM) // Functions without arguments is considered as a quasi-constant
+        val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT) // Functions without arguments is considered as a quasi-constant
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,
-            POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT) + unaryOperators
+            POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT, UNTIL, PRINT
+        ) + unaryOperators
         const val DEFAULT_LEVEL = 2
 
         fun operator(abbrev: String): Op? {

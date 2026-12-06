@@ -38,6 +38,8 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         return calc[op]
     }
 
+    fun bool(value: T): Boolean = calc.bool(value)
+
     fun result(): T {
         return calc.result()
     }

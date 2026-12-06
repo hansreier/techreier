@@ -21,7 +21,7 @@ abstract class Calc<T: Any> {
         Op.ADD,Op.LOG10, Op.POW10,
         Op.SUBTRACT, Op.DIVIDE, Op.MULTIPLY, Op.SQR, Op.POW,
         Op.SEPARATOR, Op.LEFTP, Op.RIGHTP, Op.NEGATE, Op.ABS, Op.SIGN,
-        Op.SUM, Op.MAX, Op.MIN, Op.SELECT, Op.TRUE, Op.FALSE
+        Op.SUM, Op.MAX, Op.MIN, Op.SELECT, Op.TRUE, Op.FALSE, Op.REPEAT, Op.UNTIL
     ) + variables
 
     fun clear() {
@@ -37,6 +37,8 @@ abstract class Calc<T: Any> {
     abstract fun setAll(newVars: Map<OpI, T>)
 
     abstract operator fun get(op: OpI): T
+
+    abstract fun bool(value: T): Boolean
 
     abstract fun enter(number: Number)
 
