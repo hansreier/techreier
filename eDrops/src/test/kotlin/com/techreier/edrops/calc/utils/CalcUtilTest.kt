@@ -199,7 +199,7 @@ class CalcUtilTest {
             // rem --;
             x = 5
         """.trimIndent()
-        val masked = mask(input)
+        val masked = maskComments(input)
         assertEquals(input.length, masked.length)
         assertThat(masked).doesNotContain(COMMENT_PREFIX)
         assertThat(masked).doesNotContain("rem --;")
@@ -213,7 +213,7 @@ class CalcUtilTest {
             y = 3--5; // rem --;
             x = 5
         """.trimIndent()
-        val masked = mask(input)
+        val masked = maskComments(input)
         assertEquals(input.length, masked.length)
         assertThat(masked).doesNotContain(COMMENT_PREFIX)
         assertThat(masked).doesNotContain("rem")
