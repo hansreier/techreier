@@ -3,6 +3,7 @@ package com.techreier.edrops.calc
 import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.Op.Companion.booleanOperators
 import com.techreier.edrops.calc.Op.Companion.variables
+import com.techreier.edrops.calc.utils.PrintRow
 import com.techreier.edrops.util.Trace
 import com.techreier.edrops.exceptions.CalcException
 import com.techreier.edrops.util.Scope
@@ -12,9 +13,11 @@ import kotlin.reflect.KClass
 abstract class Calc<T: Any> {
     abstract val type: KClass<T>
     abstract val vars: MutableMap<OpI, T>
+    val printRows = mutableListOf<PrintRow>()
     var customVariables: Set<OpI> = emptySet()
     val stack = ArrayDeque<T>()
     val s = Op.entries.size
+    var decimalSeparator ='.'
 
     //Common operators for all calculators
     var operators: Set<OpI>  = setOf(

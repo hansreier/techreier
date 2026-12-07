@@ -68,7 +68,7 @@ class MultiExprTest {
                 x = x + 1;
                 y = x - 30;
                 print(x; y; y^2);
-            until (x > 35);
+            until (x < 10);
         """.trimIndent()
 
         val expr = MultiExpr(calc, input)

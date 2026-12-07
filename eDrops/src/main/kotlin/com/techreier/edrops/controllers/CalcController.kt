@@ -68,6 +68,7 @@ class CalcController(
         model: Model,
     ): String {
         logger.info("PostMapping ReierAsk")
+        val decimalSeparator = DecimalFormatSymbols(LocaleContextHolder.getLocale()).decimalSeparator
         val input = calcForm.calcInput
         if ((action == "select") || (reset != null)) {
             redirectAttributes.addFlashAttribute("calcForm", calcForm)
@@ -76,6 +77,7 @@ class CalcController(
         }
         logger.info("calculate multiexpression")
         val calc = CalcDouble()
+        calc.decimalSeparator = decimalSeparator
         try {
             logger.info("Calculating multiexpression: $input")
             val expr = MultiExpr(calc, input)
@@ -107,7 +109,6 @@ class CalcController(
         redirectAttributes.addFlashAttribute("calcForm", calcForm)
 
         //TODO ReierAsk change when VarType.INTEGER is used e.g. for graph types. Radians is temporarily removed
-        val decimalSeparator = DecimalFormatSymbols(LocaleContextHolder.getLocale()).decimalSeparator
         val formattedVars = calc.vars.entries
             .filter { (op, _) -> op != Op.RADIANS }
             .associate { (op, value) ->
@@ -119,6 +120,7 @@ class CalcController(
             op to formatted
         }
         redirectAttributes.addFlashAttribute("vars", formattedVars)
+        redirectAttributes.addFlashAttribute("printRows", calc.printRows)
         operatorHelp(model)
         return "redirect:$CALC_DIR"
     }

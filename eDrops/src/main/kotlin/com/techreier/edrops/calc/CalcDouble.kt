@@ -5,12 +5,12 @@ import com.techreier.edrops.calc.Op.Companion.constants
 import com.techreier.edrops.calc.Op.Companion.functions
 import com.techreier.edrops.calc.Op.Companion.parenthesis
 import com.techreier.edrops.calc.Op.Companion.variables
+import com.techreier.edrops.calc.utils.PrintRow
 import com.techreier.edrops.calc.utils.VarType
 import com.techreier.edrops.calc.utils.varType
 import com.techreier.edrops.exceptions.CalcException
-import com.techreier.edrops.util.Scope
-import com.techreier.edrops.util.Trace
 import com.techreier.edrops.util.Trace.err
+import com.techreier.edrops.util.autoFormat
 import kotlin.Double.Companion.NaN
 import kotlin.collections.contains
 import kotlin.math.E
@@ -341,14 +341,13 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.PRINT -> {
-                repeat(noArgs) {
-                    val x = arg.next()
-                    Trace.info(Scope.CALC, "value=$x")
-                }
+                val values = buildList(noArgs) {
+                    repeat(noArgs) {
+                        add(arg.next().autoFormat(decimalSeparator))
+                    }
+                }.asReversed()
+                printRows.add(PrintRow(values))
                 r.add(TRUE)
-               // x = arg.next()
-               // Trace.info(Scope.CALC, "value=$x")
-               // r.add(x)
             }
 
             Op.E -> {

@@ -7,7 +7,7 @@ const val EPSILON = 1e-12
 const val TRUE = 1.0
 const val FALSE = 0.0
 const val COMMENT_PREFIX = "//"
-const val MAX_ITERATIONS = 10 // TODO ReierAsk increase later
+const val MAX_ITERATIONS = 100000
 
 // Parsing errors
 const val ILLEGAL_VARIABLES = "IllegalVariables"

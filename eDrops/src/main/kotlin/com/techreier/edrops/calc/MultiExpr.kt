@@ -71,19 +71,22 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
         Trace.info(Scope.CALC, "calculating multi expressions")
         var i = 0
         var from = 0
+        var count = 0
         while (i < exprList.size ) {
             val expr = exprList[i]
             i++
             Op.RES.prior = DEFAULT_LEVEL
-            Trace.info(Scope.CALC, "Expression: ${expr.expr}")
+            Trace.debug(Scope.CALC, "Expression: ${expr.expr}")
             val operator = expr.calculate()
             if (operator == Op.REPEAT) {
-                Trace.info("Repeat from index=$i")
+                Trace.debug("Repeat from index=$i")
                 from = i
+                count = 0
             }
             if (operator == Op.UNTIL) {
-                val stop = expr.bool(expr.result())
-                Trace.info("Until to index=$i stop=$stop")
+                count++
+                val stop = expr.bool(expr.result()) || (count >= MAX_ITERATIONS)
+                Trace.debug("Until to index=$i stop=$stop count=$count")
                 if (!stop) i = from
             }
             val target = expr.target
