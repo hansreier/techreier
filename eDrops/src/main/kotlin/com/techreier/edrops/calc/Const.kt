@@ -7,7 +7,7 @@ const val EPSILON = 1e-12
 const val TRUE = 1.0
 const val FALSE = 0.0
 const val COMMENT_PREFIX = "//"
-const val MAX_ITERATIONS = 100000
+const val MAX_CALC_ITERATIONS = 1000
 
 // Parsing errors
 const val ILLEGAL_VARIABLES = "IllegalVariables"
@@ -44,6 +44,9 @@ const val DOUBLE_FORMAT_ERROR = "DoubleFormatError"
 const val BIG_INTEGER_FORMAT_ERROR = "BigIntegerFormatError"
 const val BIG_DECIMAL_FORMAT_ERROR = "BigDecimalFormatError"
 const val UNKNOWN_OPERATOR = "UnknownOperator"
+const val CONSECUTIVE_REPEAT = "ConsecutiveRepeat"
+const val NO_REPEAT = "NoRepeat"
+const val MAX_ITERATIONS_EXCEEDED = "MaxIterationsExceeded"
 
 // Fake other variable types in presentation
 const val PRIOR_BOOLEAN = -1

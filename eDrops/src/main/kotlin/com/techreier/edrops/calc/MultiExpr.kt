@@ -4,6 +4,7 @@ import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.utils.maskComments
 import com.techreier.edrops.calc.utils.sanitize
 import com.techreier.edrops.calc.utils.splitMultiExpr
+import com.techreier.edrops.exceptions.CalcException
 import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.util.Scope
 import com.techreier.edrops.util.Trace
@@ -19,11 +20,6 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             Trace.info(Scope.PARSE, "Multiexpr: $assignment")
             if (trimmed.isEmpty()) return@forEach
             if (trimmed.startsWith(COMMENT_PREFIX)) return@forEach
-            //TODO ReierAsk remove permanently
-            //  if (trimmed.startsWith(LOOP_SEPARATOR)) {
-            //      exprList.add(Expr(calc, LOOP_SEPARATOR))
-            //     return@forEach
-            //  }
 
             val eqIndex = assignment.indexOf('=')
             val exprText = assignment.substring(eqIndex + 1)
@@ -72,23 +68,41 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
         var i = 0
         var from = 0
         var count = 0
+        var repeat = false
         while (i < exprList.size ) {
             val expr = exprList[i]
-            i++
             Op.RES.prior = DEFAULT_LEVEL
             Trace.debug(Scope.CALC, "Expression: ${expr.expr}")
             val operator = expr.calculate()
             if (operator == Op.REPEAT) {
+                if (repeat) {
+                    throw CalcException( CONSECUTIVE_REPEAT, Op.REPEAT.abbrev,"Consequtive repeat")
+                }
+                repeat = true
                 Trace.debug("Repeat from index=$i")
                 from = i
                 count = 0
             }
             if (operator == Op.UNTIL) {
+                if (!repeat) {
+                    throw CalcException( NO_REPEAT, Op.UNTIL.abbrev,"Until without repeat")
+                }
+
                 count++
-                val stop = expr.bool(expr.result()) || (count >= MAX_ITERATIONS)
+                Trace.debug("Inside repeat loop count=$count")
+                if (count  > MAX_CALC_ITERATIONS) {
+                    throw CalcException(MAX_ITERATIONS_EXCEEDED, MAX_CALC_ITERATIONS.toString(), "Too many iterations")
+                }
+
+                val stop = expr.bool(expr.result())
                 Trace.debug("Until to index=$i stop=$stop count=$count")
-                if (!stop) i = from
+                if (stop) {
+                    repeat = false
+                } else {
+                    i = from
+                }
             }
+            i++
             val target = expr.target
             expr.setType(operator, target)
             val result = expr.result()

@@ -93,7 +93,6 @@ class CalcController(
         } catch (e: CalcException) {
             val args = arrayOf(e.oper)
             bindingResult.reject("error.calc." + e.key, args, "calculation error")
-            model.addAttribute("errorText", e.detailMessage)
         }
         if (bindingResult.hasErrors() ) {
             info("calc input error: $calcForm")
