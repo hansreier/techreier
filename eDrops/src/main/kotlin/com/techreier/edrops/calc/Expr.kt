@@ -82,6 +82,12 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         if (rawTokens.isEmpty()) return
         recursiveParse(Range(0, rawTokens.size - 1), 0)
         debug(Scope.PARSE,"Parsed")
+        for (i in 0 until tokens.size - 1) {
+            if (tokens[i].isControl()) {
+                throw ParseException("Misplaced operator",
+                    ParseError(MISPLACED_OPERATOR, tokens[i].position, tokens[i].toTokenString()));
+            }
+        }
     }
 
     fun recursiveParse(rangeIn: Range, depth: Int) {

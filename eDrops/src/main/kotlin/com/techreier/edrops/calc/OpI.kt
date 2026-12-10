@@ -9,6 +9,7 @@ sealed interface OpI {
     fun isVariable(): Boolean = false
     fun isParenthesis(): Boolean = false
     fun isFunction(): Boolean = false
+    fun isControl(): Boolean = false
     fun isOperator(): Boolean = false
     fun isSymbol(): Boolean = false
     fun isConstant(): Boolean = false
