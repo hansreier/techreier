@@ -85,7 +85,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         for (i in 0 until tokens.size - 1) {
             if (tokens[i].isControl()) {
                 throw ParseException("Misplaced operator",
-                    ParseError(MISPLACED_OPERATOR, tokens[i].position, tokens[i].toTokenString()));
+                    ParseError(MISPLACED_COMMAND, tokens[i].position, tokens[i].toTokenString()))
             }
         }
     }
