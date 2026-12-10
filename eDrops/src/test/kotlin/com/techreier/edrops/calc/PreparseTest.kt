@@ -361,5 +361,11 @@ class PreparseTest : TestBase() {
         assertPreparseFails(MISPLACED_SEPARATOR, calc, input)
     }
 
+    @Test
+    fun repeatTest() {
+        val input = "repeat"
+        assertPreparse(tokens(Op.REPEAT), calc, input)
+    }
+
 }
 
