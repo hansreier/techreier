@@ -60,18 +60,15 @@ abstract class Calc<T: Any> {
     fun enter(number: String) {
         try {
             val value = parseValue(number)
-            stack.addLast(value)
+            stack.addFirst(value)
         } finally {
             traceStack(number)
         }
     }
 
-    fun parseText(text: String): T = parseValue(text)
-
-    @Suppress("UNCHECKED_CAST")
     fun enterText(text: String) {
         try {
-            stack.addLast(text as T)
+            stack.addFirst(text)
         } finally {
             traceStack(text)
         }
