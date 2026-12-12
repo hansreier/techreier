@@ -105,9 +105,13 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             i++
             val target = expr.target
             expr.setType(operator, target)
-            val result = expr.result()
-            Trace.info(Scope.CALC, "Result=$result")
-            expr[target] = expr.value(result)
+            try {
+                val result = expr.result()
+                Trace.info(Scope.CALC, "Result=$result")
+                expr[target] = expr.value(result)
+            } catch (_: ClassCastException) {
+                throw CalcException(INVALID_RESULT, expr.expr, "Invalid result")
+            }
         }
 
     }
