@@ -25,6 +25,8 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         calc[op] = value
     }
 
+    fun value(value: Any): T = calc.value(value)
+
     fun variable(name: String ): Op? {
         singleVariable =  Op.operator(name, variables)
         return singleVariable
@@ -38,10 +40,10 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         return calc[op]
     }
 
-    fun bool(value: T): Boolean = calc.bool(value)
+    fun bool(value: Any): Boolean = calc.bool(value)
 
     fun result(): T {
-        return calc.result()
+        return calc.value(calc.result())
     }
 
     //Sets the type of the target variable based on the last operator
@@ -56,6 +58,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         for (t in tokens) {
             when (t) {
                 is NumberToken -> calc.enter(t.argument)
+                is TextToken -> calc.enterText(t.argument)
                 is OperatorToken -> {
                     calc.operate(t.operator, t.noArgs)
                     lastOperator = t.operator
@@ -66,9 +69,9 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
     }
 
     fun calc(number: T): T {
-        this[singleVariable  ?: throw VariableException("singleVariable","")] = number
+        this[singleVariable ?: throw VariableException("singleVariable", "")] = number
         calculate()
-        return result()
+        return calc.value(result())
     }
 
     fun parse() {
@@ -112,6 +115,17 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
                 when (val token = rawTokens[index]) {
                     is NumberToken -> {
                         debug(Scope.PARSE,"add number: ${token.argument}")
+                        tokens.add(token)
+                        postphonedOperator?.let { op ->
+                            tokens.add(op)
+                            debug(Scope.PARSE,"add operator: ${(op as OperatorToken).operator.abbrev}")
+                        }
+                        postphonedOperator = null
+                        index++
+                    }
+
+                    is TextToken -> {
+                        debug(Scope.PARSE,"add text: ${token.argument}")
                         tokens.add(token)
                         postphonedOperator?.let { op ->
                             tokens.add(op)

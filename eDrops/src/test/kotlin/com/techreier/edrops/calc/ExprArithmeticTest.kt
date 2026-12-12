@@ -25,7 +25,7 @@ class ExprArithmeticTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(42.0, singleResult, 1e-9)
     }
@@ -36,7 +36,7 @@ class ExprArithmeticTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        assertEquals(24.0,calc.result(), 1e-9)
+        assertEquals(24.0,expr.result(), 1e-9)
     }
 
     @Test
@@ -45,7 +45,7 @@ class ExprArithmeticTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val result = calc.result()
+        val result = expr.result()
         assertEquals(60.0, result, 1e-8, "calculation: " + input)
     }
 
@@ -55,7 +55,7 @@ class ExprArithmeticTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val result = calc.result()
+        val result = expr.result()
 
         assertEquals(14.0, result, 1e-8)
     }
@@ -66,7 +66,7 @@ class ExprArithmeticTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val result = calc.result()
+        val result = expr.result()
 
         assertEquals(16.0, result, 1e-8)
     }
@@ -114,7 +114,7 @@ class ExprArithmeticTest {
         val expr = Expr(calc, " 3 * - 3")
         expr.parse()
         expr.calculate()
-        assertEquals(-9.0 , calc.result())
+        assertEquals(-9.0 , expr.result())
     }
 
     @Test
@@ -122,7 +122,7 @@ class ExprArithmeticTest {
         val expr = Expr(calc, "-(3+5)")
         expr.parse()
         expr.calculate()
-        assertEquals(-8.0, calc.result())
+        assertEquals(-8.0, expr.result())
     }
 
     @Test

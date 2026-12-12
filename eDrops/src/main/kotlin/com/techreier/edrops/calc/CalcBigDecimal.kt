@@ -31,6 +31,8 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         }
     }
 
+    override fun value(value: Any): BigDecimal = value as BigDecimal
+
     override operator fun set(op: OpI, value: BigDecimal) {
         vars[op] = value
     }
@@ -49,8 +51,10 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         return variable
     }
 
-    override fun bool(value: BigDecimal): Boolean {
-        return (value.compareTo(BigDecimal.ONE) == 0)
+    override fun bool(value: Any): Boolean = when (value) {
+        is Boolean -> value
+        is BigDecimal -> value.compareTo(BigDecimal.ONE) == 0
+        else -> throw ClassCastException("Cannot convert ${value::class.simpleName} to Boolean")
     }
 
 
@@ -88,57 +92,57 @@ class CalcBigDecimal : Calc<BigDecimal>() {
 
         when (operator) {
             Op.ADD -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigDecimal
+                x = arg.next() as BigDecimal
                 r.add(x.add(y))
             }
 
             Op.SUBTRACT -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigDecimal
+                x = arg.next() as BigDecimal
                 r.add(x.subtract(y))
             }
 
             Op.MULTIPLY -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigDecimal
+                x = arg.next() as BigDecimal
                 r.add(x.multiply(y))
             }
 
             Op.DIVIDE -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigDecimal
+                x = arg.next() as BigDecimal
                 r.add(x.divide(y, scale, RoundingMode.HALF_UP))
             }
 
             Op.NEGATE -> {
-                x = arg.next()
+                x = arg.next() as BigDecimal
                 r.add(-x)
             }
 
             Op.ABS -> {
-                x = arg.next()
+                x = arg.next() as BigDecimal
                 r.add(x.abs())
             }
 
             Op.SIGN -> {
-                x = arg.next()
+                x = arg.next() as BigDecimal
                 r.add(BigDecimal.valueOf(x.signum().toLong()))
             }
 
             Op.SQR -> {
-                val x = arg.next()
+                val x = arg.next() as BigDecimal
                 r.add(x * x)
             }
 
             Op.SQRT -> {
-                val x = arg.next()
+                val x = arg.next() as BigDecimal
                 r.add(x.sqrt(MathContext.DECIMAL128)) //TODO verify DECIMAL120
             }
 
             Op.POW -> {
-                val y = arg.next()
-                val x = arg.next()
+                val y = arg.next() as BigDecimal
+                val x = arg.next() as BigDecimal
                 val rd: BigDecimal
                 val yInt = y.toInt()
 
@@ -158,7 +162,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
             }
 
             Op.POW10 -> {
-                val x = arg.next()
+                val x = arg.next() as BigDecimal
                 val exp = x.toInt() // Forventer heltallseksponent for 10^
 
                 val result = if (exp >= 0) {
@@ -171,7 +175,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
             }
 
             Op.LOG10 -> {
-                val x = arg.next()
+                val x = arg.next() as BigDecimal
                 val logResult = Math.log10(x.toDouble())
                 r.add(BigDecimal.valueOf(logResult))
             }
@@ -179,24 +183,24 @@ class CalcBigDecimal : Calc<BigDecimal>() {
             Op.SUM -> {
                 var sum = BigDecimal.ZERO
                 repeat(noArgs) {
-                    val x = arg.next()
+                    val x = arg.next() as BigDecimal
                     sum = sum.add(x)
                 }
                 r.add(sum)
             }
 
             Op.MAX -> {
-                var maximum = arg.next()
+                var maximum = arg.next() as BigDecimal
                 repeat(noArgs - 1) {
-                    maximum = maximum.max(arg.next() )
+                    maximum = maximum.max(arg.next() as BigDecimal )
                 }
                 r.add(maximum)
             }
 
             Op.MIN -> {
-                var minimum = arg.next()
+                var minimum = arg.next() as BigDecimal
                 repeat(noArgs - 1) {
-                    minimum = minimum.min(arg.next())
+                    minimum = minimum.min(arg.next() as BigDecimal)
                 }
                 r.add(minimum)
             }
@@ -211,8 +215,8 @@ class CalcBigDecimal : Calc<BigDecimal>() {
 
             Op.REMOVE -> {}
             Op.YX -> {
-                r.add(arg.next())
-                r.add(arg.next())
+                r.add(arg.next() as BigDecimal)
+                r.add(arg.next() as BigDecimal)
             }
 
             Op.X, Op.Y, Op.Z, Op.U, Op.V, Op.W -> {

@@ -31,7 +31,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(1.0, singleResult, 1e-9)
         assertEquals(1, calc.stack.size, "Single result is not returned")
@@ -67,7 +67,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(5.0, singleResult, 1e-9)
         assertEquals(1, calc.stack.size, "Single result is not returned")
@@ -80,7 +80,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(2.8284271247461903, singleResult, 1e-9)
         assertEquals(1, calc.stack.size, "Single result is not returned")
@@ -94,7 +94,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(2.6457513110645907, singleResult, 1e-9)
         assertEquals(1, calc.stack.size, "Single result is not returned")
@@ -108,7 +108,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(NaN, singleResult)
         assertEquals(1, calc.stack.size, "Single result is not returned")
@@ -121,7 +121,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertEquals(1.0, singleResult, 1e-9)
         assertEquals(1, calc.stack.size, "Single result is not returned")
     }
@@ -133,7 +133,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(0.0, singleResult, 1e-9)
         assertEquals(1, calc.stack.size, "Single result is not returned")
@@ -145,7 +145,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertNotNull(singleResult)
         assertEquals(Double.NEGATIVE_INFINITY, singleResult)
         assertEquals(1, calc.stack.size, "Single result is not returned")
@@ -159,14 +159,14 @@ class ExprFunctionTest {
         expr.parse()
         calc[Op.X] = 0.0
         expr.calculate()
-        val result1 = calc.result()
+        val result1 = expr.result()
         assertNotNull(result1)
         assertEquals(0.0, result1, 1e-8, "calculating: " + input)
 
         debug("calculating with x2")
         calc[Op.X] = 90.0
         expr.calculate()
-        val result2 = calc.result()
+        val result2 = expr.result()
         assertNotNull(result2)
         assertEquals(1.0, result2, 1e-8, "calculating: " + input)
 
@@ -178,7 +178,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val result = calc.result()
+        val result = expr.result()
         assertEquals(6.0, result, 1e-8, "calculation: " + input)
     }
 
@@ -188,7 +188,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val result = calc.result()
+        val result = expr.result()
         assertEquals(49.0, result, 1e-8, "calculation: " + input)
     }
 
@@ -221,7 +221,7 @@ class ExprFunctionTest {
         expr[Op.Y] = 0.0
         expr.parse()
         expr.calculate()
-        assertEquals(0.0, calc.result())
+        assertEquals(0.0, expr.result())
     }
 
     @Test
@@ -229,7 +229,7 @@ class ExprFunctionTest {
         val expr = Expr(calc, "NEGATE -2")
         expr.parse()
         expr.calculate()
-        assertEquals(2.0 , calc.result())
+        assertEquals(2.0 , expr.result())
     }
 
     @Test

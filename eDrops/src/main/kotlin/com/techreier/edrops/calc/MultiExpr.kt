@@ -107,7 +107,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             expr.setType(operator, target)
             val result = expr.result()
             Trace.info(Scope.CALC, "Result=$result")
-            expr[target] = result
+            expr[target] = expr.value(result)
         }
 
     }

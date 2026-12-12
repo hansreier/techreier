@@ -29,7 +29,7 @@ class ExprVariableTest {
         expr[Op.X] = 90.0
         expr.parse()
         expr.calculate()
-        val singleResult = calc.result()
+        val singleResult = expr.result()
         assertEquals(90.0, singleResult, 1e-9)
     }
 
@@ -52,7 +52,7 @@ class ExprVariableTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        assertEquals(2.0, calc.result())
+        assertEquals(2.0, expr.result())
     }
 
     @Test
@@ -64,7 +64,7 @@ class ExprVariableTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val result = calc.result()
+        val result = expr.result()
         assertEquals(18.0, result, 1e-8, "calculation: " + input)
     }
 
@@ -80,7 +80,7 @@ class ExprVariableTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        val result = calc.result()
+        val result = expr.result()
 
         val term1 = (x.pow(2.0) + y.pow(2.0)) / ((x - y).pow(2.0) + 1.0)
         val term2 = z - 1.0
@@ -101,7 +101,7 @@ class ExprVariableTest {
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
-        assertEquals(8.0, calc.result() )
+        assertEquals(8.0, expr.result() )
     }
 
     @Test
@@ -164,7 +164,7 @@ class ExprVariableTest {
         expr[Op.Y] = 4.0
         expr.parse()
         expr.calculate()
-        assertEquals(-6.0, calc.result())
+        assertEquals(-6.0, expr.result())
     }
 
     @Test
@@ -176,7 +176,7 @@ class ExprVariableTest {
         expr[speed] = 5.0
         expr.parse()
         expr.calculate()
-        assertEquals(6.0, calc.result())
+        assertEquals(6.0, expr.result())
     }
 
     @Test
@@ -189,7 +189,7 @@ class ExprVariableTest {
         expr[speed_kmh] = 5.0
         expr.parse()
         expr.calculate()
-        assertEquals(6.0, calc.result())
+        assertEquals(6.0, expr.result())
     }
 
     @Test

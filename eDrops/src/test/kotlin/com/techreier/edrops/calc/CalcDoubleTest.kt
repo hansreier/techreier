@@ -57,7 +57,7 @@ class CalcDoubleTest {
         calc.operate(Op.ADD)
         assertEquals(
             24.0 + 26.0 + 30.0,
-            calc.result(),
+            calc.result() as Double,
             0.0001,
             "24 + 26 + 30"
         )
@@ -77,7 +77,7 @@ class CalcDoubleTest {
         calc.operate(Op.MULTIPLY)
         assertEquals(
             ((1-2) + 24.0 + 26.0 + 30.0) * 2,
-            calc.result(),
+            calc.result() as Double,
             0.0001,
             "24 + 26 + 30"
         )
@@ -95,7 +95,7 @@ class CalcDoubleTest {
         calc.operate(Op.ADD)
         assertEquals(
             4.0 + 3 * 5*5,
-            calc.result(),
+            calc.result() as Double,
             0.0001,
             "4 + 3 * 5^2"
         )
@@ -137,7 +137,7 @@ class CalcDoubleTest {
             }
             expr.append(numbers[i])
         }
-        assertEquals(sum, calc.result(), 0.0001, "Sum:$expr")
+        assertEquals(sum, calc.result() as Double, 0.0001, "Sum:$expr")
     }
 
 }

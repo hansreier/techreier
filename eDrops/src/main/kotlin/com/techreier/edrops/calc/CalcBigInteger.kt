@@ -29,6 +29,8 @@ class CalcBigInteger : Calc<BigInteger>() {
         }
     }
 
+    override fun value(value: Any): BigInteger = value as BigInteger
+
     override operator fun set(op: OpI, value: BigInteger) {
         vars[op] = value
     }
@@ -46,8 +48,10 @@ class CalcBigInteger : Calc<BigInteger>() {
         return variable
     }
 
-    override fun bool(value: BigInteger): Boolean {
-        return value == BigInteger.ONE
+    override fun bool(value: Any): Boolean = when (value) {
+        is Boolean -> value
+        is BigInteger -> value == BigInteger.ONE
+        else -> throw ClassCastException("Cannot convert ${value::class.simpleName} to Boolean")
     }
 
     // TODO Too simple parsing
@@ -86,32 +90,32 @@ class CalcBigInteger : Calc<BigInteger>() {
 
         when (operator) {
             Op.ADD -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigInteger
+                x = arg.next() as BigInteger
                 r.add(x.add(y))
             }
             Op.SUBTRACT -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigInteger
+                x = arg.next() as BigInteger
                 r.add(x.subtract(y))
             }
             Op.MULTIPLY -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigInteger
+                x = arg.next() as BigInteger
                 r.add(x.multiply(y))
             }
             Op.DIVIDE -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigInteger
+                x = arg.next() as BigInteger
                 r.add(x.divide(y))
             }
             Op.NEGATE -> {
-                x = arg.next()
+                x = arg.next() as BigInteger
                 r.add(-x)
             }
 
             Op.ABS -> {
-                x = arg.next()
+                x = arg.next() as BigInteger
                 r.add(x.abs())
             }
 
@@ -124,28 +128,28 @@ class CalcBigInteger : Calc<BigInteger>() {
             }
 
             Op.SIGN -> {
-                val x = arg.next()
+                val x = arg.next() as BigInteger
                 r.add(BigInteger.valueOf(x.signum().toLong()))
             }
 
             Op.SQR -> {
-                x = arg.next()
+                x = arg.next() as BigInteger
                 r.add(x.multiply(x))
             }
 
             Op.POW -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.next() as BigInteger
+                x = arg.next() as BigInteger
                 r.add(x.pow(y.intValueExact()))
             }
 
             Op.POW10 -> {
-                val x = arg.next()
+                val x = arg.next() as BigInteger
                 r.add(BigInteger.TEN.pow(x.intValueExact()))
             }
 
             Op.LOG10 -> {
-                val x = arg.next()
+                val x = arg.next() as BigInteger
                 val logVal = if (x > BigInteger.ZERO) {
                     BigInteger.valueOf((x.toString().length - 1).toLong())
                 } else {
@@ -157,31 +161,31 @@ class CalcBigInteger : Calc<BigInteger>() {
             Op.SUM -> {
                 r.add(BigInteger.ZERO)
                repeat (noArgs) {
-                    val x = arg.next()
+                    val x = arg.next() as BigInteger
                     r[0] = r[0].add(x)
                 }
             }
 
             Op.MAX -> {
-                var maximum = arg.next()
+                var maximum = arg.next() as BigInteger
                 repeat(noArgs - 1) {
-                    maximum = maximum.max(arg.next() )
+                    maximum = maximum.max(arg.next() as BigInteger )
                 }
                 r.add(maximum)
             }
 
             Op.MIN -> {
-                var minimum = arg.next()
+                var minimum = arg.next() as BigInteger
                 repeat(noArgs - 1) {
-                    minimum = minimum.min(arg.next() )
+                    minimum = minimum.min(arg.next() as BigInteger )
                 }
                 r.add(minimum)
             }
 
             Op.REMOVE -> {}
             Op.YX -> {
-                r.add(arg.next())
-                r.add(arg.next())
+                r.add(arg.next() as BigInteger)
+                r.add(arg.next() as BigInteger)
             }
             Op.X, Op.Y, Op.Z, Op.U, Op.V, Op.W -> {
                 val variable = vars[operator]

@@ -60,6 +60,8 @@ class CalcDouble : Calc<Double>() {
 
     }
 
+    override fun value(value: Any): Double = value as Double
+
     override operator fun set(op: OpI, value: Double) {
         vars[op] = when (op.varType) {
             VarType.NUMBER -> value
@@ -82,8 +84,10 @@ class CalcDouble : Calc<Double>() {
         return variable
     }
 
-    override fun bool(value: Double): Boolean {
-        return value > 0.5
+    override fun bool(value: Any): Boolean = when (value) {
+        is Boolean -> value
+        is Number -> value.toDouble() > 0.5
+        else -> throw ClassCastException("Cannot convert ${value::class.simpleName} to Boolean")
     }
 
     override fun parseValue(input: String): Double {
@@ -109,111 +113,111 @@ class CalcDouble : Calc<Double>() {
 
         when (operator) {
             Op.ADD -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(x + y)
             }
 
             Op.SUBTRACT -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(x - y)
             }
 
             Op.MULTIPLY -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(x * y)
             }
 
             Op.DIVIDE -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(x / y)
             }
 
             Op.GT -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if (x - y > tol(x, y)) TRUE else FALSE)
             }
 
             Op.LT -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if (y - x > tol(x, y)) TRUE else FALSE)
             }
 
             Op.GTE -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if (x - y >= -tol(x, y)) TRUE else FALSE)
             }
 
             Op.LTE -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if (y - x >= -tol(x, y)) TRUE else FALSE)
             }
 
             Op.EQ -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if (abs(x - y) <= tol(x, y)) TRUE else FALSE)
             }
 
             Op.NEQ -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if (!(abs(x - y) <= tol(x, y))) TRUE else FALSE)
             }
 
 
             Op.AND -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if ((x > 0.5) && (y > 0.5))  TRUE else FALSE)
             }
 
             Op.OR -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(if ((x > 0.5) || (y > 0.5))  TRUE else FALSE)
             }
 
             Op.NEGATE -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(-x)
             }
 
             Op.ABS -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(abs(x))
             }
 
             Op.SIGN -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(sign(x))
             }
 
             Op.SQR -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(x * x)
             }
 
             Op.SQRT -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(sqrt(x))
             }
 
             Op.POW -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(x.pow(y))
             }
 
             Op.SIN -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 if (this[Op.RADIANS] >0.5)
                     r.add(sin(x).cleanZero())
                 else
@@ -221,7 +225,7 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.ASIN -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 if (radians)
                     r.add(asin(x))
                 else
@@ -229,7 +233,7 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.COS -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 if (radians)
                     r.add(cos(x).cleanZero())
                 else
@@ -237,7 +241,7 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.ACOS -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 if (radians)
                     r.add(asin(x))
                 else
@@ -245,7 +249,7 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.TAN -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 if (radians)
                     r.add(tan(x).cleanZero())
                 else
@@ -253,7 +257,7 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.ATAN -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 if (radians)
                     r.add(atan(x))
                 else
@@ -261,49 +265,49 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.RAD -> {
-                x = arg.next()
+                x = arg.nextDouble()
             r.add(x * DEGREES_TO_RADIANS)
             }
 
             Op.DEG -> {
-                x = arg.next()
+                x = arg.nextDouble()
             r.add(x * RADIANS_TO_DEGREES)
             }
 
             Op.EX -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(exp(x))
             }
 
             Op.LN -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(ln(x))
             }
 
             Op.LOG10 -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(log10(x))
             }
 
             Op.LOG2 -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(log2(x))
             }
 
             Op.POW10 -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(10.0.pow(x))
             }
 
             Op.HYP -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(hypot(x, y))
             }
 
             Op.GYP -> {
-                y = arg.next()
-                x = arg.next()
+                y = arg.nextDouble()
+                x = arg.nextDouble()
                 r.add(sqrt(x * x - y * y))
             }
 
@@ -320,14 +324,14 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.NOT -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(if (x > 0.5) FALSE else TRUE)
             }
 
             Op.SELECT -> { // Mimics an IF statement
-                val y = arg.next()
-                val x = arg.next()
-                val flag = arg.next()
+                val y = arg.nextDouble()
+                val x = arg.nextDouble()
+                val flag = arg.nextDouble()
                 r.add(if (flag > 0.5) x else y)
             }
 
@@ -336,19 +340,25 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.UNTIL -> {
-                x = arg.next()
+                x = arg.nextDouble()
                 r.add(if (x > 0.5) TRUE else FALSE)
             }
 
             Op.PRINT -> {
                 val values = buildList(noArgs) {
                     repeat(noArgs) {
-                        add(arg.next().autoFormat(decimalSeparator))
+                        val formatted = when (val a = arg.next()) {
+                            is Double -> a.autoFormat(decimalSeparator)
+                            else -> a.toString()
+                        }
+                        add(formatted)
                     }
                 }.asReversed()
                 printRows.add(PrintRow(values))
                 r.add(TRUE)
             }
+
+
 
             Op.E -> {
                 r.add(E)
@@ -360,31 +370,31 @@ class CalcDouble : Calc<Double>() {
             Op.SUM -> {
                 r.add(0.0)
                 repeat(noArgs) {
-                    val x = arg.next()
+                    val x = arg.nextDouble()
                     r[0] = r.first() + x
                 }
             }
 
             Op.MAX -> {
-                var maximum = arg.next()
+                var maximum = arg.nextDouble()
                 repeat(noArgs - 1) {
-                    maximum = max(maximum, arg.next())
+                    maximum = max(maximum, arg.nextDouble())
                 }
                 r.add(maximum)
             }
 
             Op.MIN -> {
-                var minimum = arg.next()
+                var minimum = arg.nextDouble()
                 repeat(noArgs - 1) {
-                    minimum = min(minimum, arg.next())
+                    minimum = min(minimum, arg.nextDouble())
                 }
                 r.add(minimum)
             }
 
             Op.REMOVE -> {}
             Op.YX -> {
-                r.add(arg.next())
-                r.add(arg.next())
+                r.add(arg.nextDouble())
+                r.add(arg.nextDouble())
             }
 
             in (variables + customVariables) -> {
@@ -415,6 +425,12 @@ class CalcDouble : Calc<Double>() {
 
     // Qualy Double equals
     private fun tol(x: Double, y: Double) = EPSILON * maxOf(1.0, abs(x), abs(y))
+
+    private fun MutableIterator<Any>.nextDouble(): Double =
+        when (val a = this.next()) {
+            is Number -> a.toDouble()
+            else -> throw ClassCastException()
+    }
 
 }
 

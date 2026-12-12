@@ -15,7 +15,7 @@ abstract class Calc<T: Any> {
     abstract val vars: MutableMap<OpI, T>
     val printRows = mutableListOf<PrintRow>()
     var customVariables: Set<OpI> = emptySet()
-    val stack = ArrayDeque<T>()
+    val stack = ArrayDeque<Any>()
     val s = Op.entries.size
     var decimalSeparator ='.'
 
@@ -31,6 +31,8 @@ abstract class Calc<T: Any> {
         stack.clear()
     }
 
+    abstract fun value(value: Any): T
+
     abstract operator fun set(op: OpI, value: T)
 
     abstract fun set(op: OpI)
@@ -41,7 +43,7 @@ abstract class Calc<T: Any> {
 
     abstract operator fun get(op: OpI): T
 
-    abstract fun bool(value: T): Boolean
+    abstract fun bool(value: Any): Boolean
 
     abstract fun enter(number: Number)
 
@@ -64,11 +66,21 @@ abstract class Calc<T: Any> {
         }
     }
 
+    fun parseText(text: String): T = parseValue(text)
+
+    @Suppress("UNCHECKED_CAST")
+    fun enterText(text: String) {
+        try {
+            stack.addLast(text as T)
+        } finally {
+            traceStack(text)
+        }
+    }
+
     protected abstract fun opr(operator: OpI, noArgs: Int)
 
 
-    fun operate(operator: OpI, noRealArgs: Int = operator.noArgs): T? {
-        val arg: Iterator<T>
+    fun operate(operator: OpI, noRealArgs: Int = operator.noArgs): Any? {
         var noArgs = noRealArgs
         try {
             if (noArgs <= -1000) // Allow for RPN direct input of variable number of arguments.
@@ -77,39 +89,19 @@ abstract class Calc<T: Any> {
                 noArgs = maxOf(stack.size, -noArgs)
             }
 
-            if (stack.size >= noArgs) {
-                arg = stack.iterator()
-                var validElements = true
-                var remaining = noArgs
-                while (remaining > 0) { // check if all arguments are of the same type
-                    val t: T = arg.next()
-                    if (!type.isInstance(t)) {
-                        validElements = false
-                        break
-                    }
-                    remaining--
-                }
-
-                if (operators.contains(operator)) {
-                    if (validElements) {
-                        opr(operator, noArgs)
-                    } else {
-                        err(Scope.CALC,"All arguments is not of the same data type!")
-                        throw CalcException(VARYING_ARGUMENT_TYPES, operator.abbrev)
-                    }
-                } else {
-                    err(Scope.CALC,"Operator ${operator.abbrev} invalid for ${type.simpleName}.")
-                    throw CalcException(INVALID_ARGUMENT, operator.abbrev)
-                }
-                return if (!stack.isEmpty()) {
-                    stack.first()
-                } else {
-                    null
-                }
-            } else {
-                err(Scope.CALC,"${operator.abbrev} : Too few arguments ${stack.size}, must be $noArgs! or more")
+            if (stack.size < noArgs) {
+                err(Scope.CALC, "${operator.abbrev} : Too few arguments ${stack.size}, must be $noArgs! or more")
                 throw CalcException(TOO_FEW_ARGUMENTS, operator.abbrev)
             }
+
+            if (operator !in operators) {
+                err(Scope.CALC, "Operator ${operator.abbrev} invalid for ${type.simpleName}.")
+                throw CalcException(INVALID_ARGUMENT, operator.abbrev)
+            }
+
+            opr(operator, noArgs)
+
+            return stack.firstOrNull()
 
         } catch (e: Exception) {
             err(Scope.CALC,"Calculation error: ${operator.abbrev} ${e.message}.")
@@ -123,6 +115,9 @@ abstract class Calc<T: Any> {
                 is IllegalArgumentException -> {
                     throw CalcException(INVALID_ARGUMENT, operator.abbrev, e.message)
                 }
+                is ClassCastException -> {
+                    throw CalcException(INVALID_ARGUMENT, operator.abbrev, e.message)
+                }
                 else -> {
                     throw e
                 }
@@ -132,14 +127,14 @@ abstract class Calc<T: Any> {
         }
     }
 
-    fun result(): T {
+    fun result(): Any {
         traceStack("Result: ")
         if (stack.isEmpty()) throw CalcException(NO_RESULT, "calc")
         if (stack.size > 1) throw CalcException(MULTIPLE_RESULTS, "calc")
         return stack.first()
     }
 
-    fun allResults(): ArrayList<T> {
+    fun allResults(): ArrayList<Any> {
         val list = ArrayList(stack)
         list.reverse()
         return list
