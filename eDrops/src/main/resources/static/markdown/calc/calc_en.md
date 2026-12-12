@@ -1,38 +1,42 @@
-How to calculate.
+HHow to calculate.
 
 The easiest way to get started is simply to press "Calculate" in the quadratic equation example.
 Under the question mark button, you will find an overview of available mathematical symbols, functions, constants, and predefined variables.
 
-- **Formulas:** You can enter multiple formulas. A variable is assigned a result that can be used in subsequent formulas.
-- **Variables:** Use the predefined variables, or define your own before the equals sign.
-- **Separators:** You must ALWAYS place `;` between expressions. Semicolons are also used to separate parameters in functions that take multiple values.
-- **Line breaks and comments:** Line breaks are ignored, and comments are supported.
-- **Results:** All calculated variable values are displayed below the input field.
+- **Formulas:** You can have several. A variable is assigned a single result that can be used in subsequent formulas.
+- **Commands:** Are always at the top level of an expression. Always return a result.
+- **Variables:** Use the predefined variables (`res` shows the last result), or define your own before the equals sign.
+- **Separators:** Always use `;` between expressions and between function parameters.
+- **Line breaks and comments:** The calculator ignores line breaks, and you can add comments to the code.
+- **Loops:** Everything between `repeat;` and `until(boolean expression);` is repeated.
+- **Table view:** The `print` command with a variable number of parameters displays a table below the input field.
+- **Results:** All calculated variable values are displayed at the bottom.
 
 It is recommended to use copy and paste with a plain text editor.
 All input and calculations are lost once your session expires or you leave the page.
 You can use the same technique to copy from the results back into the input field.
 Remember that everything is either functions or simple variable assignments.
-The calculator is a floating-point calculator.
+The calculator is a floating-point calculator, also for boolean expressions (`false = 0`, `true = 1`).
+The table view cannot pick up whether a variable is boolean, whereas the variable view does.
 
 However, you still have access to logical operations that return true (1) or false (0).
 You can continue calculating with true and false as if they were regular numbers.
 The simple assumptions are that >=0.5 is true, and <0.5 or NaN is false.
 When storing values in a Boolean variable, it is normalized to 0 and 1.
-The return type of the expression defines the type of variable (Boolean or Double) in output. 
+The return type of the expression defines the variable type (Boolean or Double) when displayed.
 
 You can use Norwegian `,` or English `.` as the decimal separator.
-Implisit multiplication is allowed in some common use cases.  
+Implicit multiplication is allowed in some common use cases.
 
 **Negative numbers cannot have a space after minus.**
 
-Tip: `select (x > 0 ; y = sin(x) ; y = cos(x));`
+Tip: `select (x > 0 ; sin(x); cos(x));`
 The select function is how you achieve conditional calculations.
 
 **Remember to end each statement with a semicolon.**
 
-Without it, separate expressions are interpreted as one expression.
-Trigonometric functions use radians, but can be set to degrees using the radians variable.
+Without a semicolon, separate expressions are interpreted as one combined expression.
+Trigonometric functions use radians by default, but can be set to degrees using the `radians` variable.
 
 ```
 radians = false;
@@ -42,20 +46,28 @@ sin(90)
 Without the semicolon, this is interpreted as `radians = false * sin(90)`,
 which assigns 0 (false) to radians instead of calculating sin(90) in degrees.
 
+Table view on screen (See also the braking distance template):
+```
+x = 0;
+print("x";"y");
+repeat;
+   x=x+1;
+   y=x^2;
+   print(x;y);
+until(x >= 5);
+```
+
 ### About the calculator
 
 Parts:
 - Preparse: Simple syntax checks and tokenization
 - Parse: Reordering tokens using a recursive parser into an instruction list for RPN
 - Calculate: Executing RPN calculations on the stack using the RPN instruction list
-- Variables: Extended to handle variables in parsing and calculation
-- Board: A digital board where multiple expressions are calculated in sequence
-- Result: Display of variables with calculated values from the board
+- Variables: You can use floating-point variables in parsing and calculation
+- Board: A digital board where multiple expressions are calculated in sequence, including simple loops
+- Results: Display of variables with calculated values from the board, and table view from print commands
 
 The parser returns a compiled list of tokens to be used for subsequent calculations.
 This provides the foundation for repeatable calculations without reparsing mathematical formulas.
 With repeatable calculations, it is easy to extend with graphics; including time-based simulations based on physical laws.
 Results are only stored temporarily and not in any database.
-
-
-

@@ -95,7 +95,7 @@ class CalcController(
             bindingResult.reject("error.calc." + e.key, args, "calculation error")
         }
         if (bindingResult.hasErrors() ) {
-            info("calc input error: $calcForm")
+            info("calc input error")
             val docIndex = prepare(model, request, response, calcForm)
             if (docIndex.index < 0) {
                 redirectAttributes.addFlashAttribute("warning", "blogNotFound")

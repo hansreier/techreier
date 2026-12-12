@@ -30,7 +30,7 @@ object CarStopDistance : IExpression {
         reaction_time[s] = 1.0;
         friction = 0.25;
         g[ms2] = 9.81;
-        print("speed (km/h)"; "stop (m)"; "brake (m)");
+        print("speed (km/h)"; "stop distance (m)"; "brake distance (m)");
         
         repeat;
             v[ms] = speed[kmh] / 3.6;
@@ -39,7 +39,7 @@ object CarStopDistance : IExpression {
             stop_dist[m] = reaction_dist[m] + brake_dist[m];
             print(speed[kmh]; stop_dist[m]; brake_dist[m]);
             speed[kmh] = speed[kmh] + 10;
-        until(speed[kmh] > 80);    
+        until(speed[kmh] > 120);    
 """.trimIndent()
 
     override fun no() = Expression(timestamp, SEGMENT, POS, SUBJECT_NO, ABOUT_NB, EXPR, NB)

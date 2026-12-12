@@ -21,7 +21,8 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             if (trimmed.isEmpty()) return@forEach
             if (trimmed.startsWith(COMMENT_PREFIX)) return@forEach
 
-            val eqIndex = assignment.indexOf('=')
+          //  val eqIndex = assignment.indexOf('=')
+            val eqIndex = findAssignIndex(assignment)
             val exprText = assignment.substring(eqIndex + 1)
             val exprTextOffset = globalAssignmentOffset + eqIndex + 1
 
@@ -122,5 +123,18 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
     operator fun get(op: OpI): T {
         return calc[op]
+    }
+
+    fun findAssignIndex(s: String): Int {
+        for (i in s.indices) {
+            if (s[i] == '=') {
+                val prev = s.getOrNull(i - 1)
+                val next = s.getOrNull(i + 1)
+                if (prev !in listOf('=', '<', '>', '!') && next != '=') {
+                    return i
+                }
+            }
+        }
+        return -1
     }
 }

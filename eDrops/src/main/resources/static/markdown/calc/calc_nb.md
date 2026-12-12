@@ -6,7 +6,7 @@ I spørsmålstegn-knappen finner du en oversikt over tilgjengelige matematiske s
 - **Formler:** Du kan ha flere. En variabel tilordnes ett resultat som kan brukes i etterfølgende formler.
 - **Kommandoer:** Er alltid på toppnivå i et uttrykk. Returnerer alltid et resultat. 
 - **Variabler:** Bruk de predefinerte variablene (res viser siste resultat), eller definer dine egne før likhetstegnet.
-- **Skilletegn:** Du må ALLTID ha `;` mellom uttrykk. Semikolon brukes også mellom parametre i funksjoner som tar flere verdier.
+- **Skilletegn:** Bruk alltid `;` mellom uttrykk og mellom funksjonsparametre.
 - **Linjeskift og kommentarer:** Kalkulatoren bryr seg ikke om linjeskift, og du kan legge inn kommentarer i koden.
 - **Løkker:** Alt mellom repeat; og until(boolsk uttrykk); repeteres. 
 - **Tabellvisning:** Print kommandoen med variabelt antall parametre gir tabellvisning under input feltet.
