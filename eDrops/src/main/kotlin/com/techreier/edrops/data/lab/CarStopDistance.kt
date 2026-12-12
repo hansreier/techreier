@@ -30,6 +30,7 @@ object CarStopDistance : IExpression {
         reaction_time[s] = 1.0;
         friction = 0.25;
         g[ms2] = 9.81;
+        print("speed (km/h)"; "stop (m)"; "brake (m)");
         
         repeat;
             v[ms] = speed[kmh] / 3.6;
