@@ -240,6 +240,10 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
                 tokens.add(NumberToken(number, i1))
             } else if (text != null) {
                 lastOpType = OpType.TEXT
+                if (text.length > MAX_TEXT_VAR_SIZE) {
+                    parseError = ParseError(TOO_LONG_TEXT, i1)
+                    return ParseResult(tokens, parseError)
+                }
                 tokens.add(TextToken(text, i1))
             } else {
                 Trace.err(Scope.PARSE, "Neither number nor text or operator at pos $i1")

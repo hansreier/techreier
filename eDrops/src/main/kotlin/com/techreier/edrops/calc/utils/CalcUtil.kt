@@ -70,17 +70,13 @@ fun Calc<Double>.radians(enabled: Boolean): Calc<Double> {
 
 // Return error indicator of expression given a parseError
 fun errorIndicator(expr: String, parseError: ParseError?): String? {
-    val cleanExpr = expr
-        .replace("\r\n", " ")
-        .replace('\n', ' ')
-        .replace('\r', ' ')
-        .replace('\t', ' ')
-        .replace('\u00A0', ' ')
+    val cleanExpr = expr.sanitize()
     val errPosition = parseError?.position ?: return null
     val startPos = (errPosition - 40).coerceIn(0, cleanExpr.length)
     val endPos = (errPosition + 40).coerceIn(0, cleanExpr.length)
-    return "${cleanExpr.substring(startPos, errPosition)}???" +
-            if (errPosition == expr.length) "" else expr.substring(errPosition, endPos)
+    val result = "${cleanExpr.substring(startPos, errPosition)}???" +
+            if (errPosition == cleanExpr.length) "" else cleanExpr.substring(errPosition, endPos)
+    return if (result.count { it == '"' } % 2 != 0) "$result\"" else result
 }
 
 fun errorText(expr: String, parseError: ParseError?): String? {

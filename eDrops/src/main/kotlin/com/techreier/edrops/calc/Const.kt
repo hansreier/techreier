@@ -2,6 +2,7 @@ package com.techreier.edrops.calc
 
 const val MAX_EXPRESSION_DEPTH = 100
 const val MAX_TOKENS = 1000
+const val MAX_TEXT_VAR_SIZE = 40
 const val OPERATOR_TEXT_LOG_SIZE = 8
 const val EPSILON = 1e-12
 const val TRUE = 1.0
@@ -14,6 +15,7 @@ const val ILLEGAL_VARIABLES = "IllegalVariables"
 const val MISSING_OPERATOR = "MissingOperator"
 const val UNPARSEABLE = "Unparseable"
 const val UNCLOSED_TEXT = "UnclosedText"
+const val TOO_LONG_TEXT = "TooLongText"
 const val EMPTY_PARENTHESIS = "EmptyParenthesis"
 const val MISPLACED_PARENTHESIS = "MisplacedParenthesis"
 const val MISSING_PARENTHESIS = "MissingParenthesis"

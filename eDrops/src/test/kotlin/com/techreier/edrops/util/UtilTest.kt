@@ -1,8 +1,11 @@
 package com.techreier.edrops.util
 
+import com.techreier.edrops.calc.ParseError
+import com.techreier.edrops.calc.utils.errorIndicator
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNotNull
 import org.slf4j.LoggerFactory
 
 class UtilTest {
@@ -47,6 +50,41 @@ class UtilTest {
         assertThat(timeStamp).isNotNull()
         assertThat(timeStamp).isNotEmpty()
         logger.info("Current timestamp {}: {}", TIMESTAMP_PATTERN, timeStamp)
+    }
+
+    @Test
+    fun errorIndicatorTest() {
+        Trace.level = TraceLevel.DEBUG
+        val position = 2
+        val parseError = ParseError("key",position,"^")
+        val errorIndicator = errorIndicator("x^^2", parseError);
+        Trace.debug("Error position=$position errorIndicator=$errorIndicator")
+        assertNotNull(errorIndicator)
+        assertEquals("???",errorIndicator.substring(position, position + 3))
+    }
+
+    @Test
+    fun errorIndicatorUnclosedQuoteTest() {
+        Trace.level = TraceLevel.DEBUG
+        val expr = "navn == \"Ola"
+        val position = expr.length
+        val parseError = ParseError("key", position, "")
+        val errorIndicator = errorIndicator(expr, parseError)
+        Trace.debug("Error position=$position errorIndicator=$errorIndicator")
+        assertNotNull(errorIndicator)
+        assertEquals("navn == \"Ola???\"", errorIndicator)
+    }
+
+    @Test
+    fun errorIndicatorClosedQuoteTest() {
+        Trace.level = TraceLevel.DEBUG
+        val expr = "navn == \"Ola\" +"
+        val position = expr.length
+        val parseError = ParseError("key", position, "")
+        val errorIndicator = errorIndicator(expr, parseError)
+        Trace.debug("Error position=$position errorIndicator=$errorIndicator")
+        assertNotNull(errorIndicator)
+        assertEquals("navn == \"Ola\" +???", errorIndicator)
     }
 
 }
