@@ -345,6 +345,9 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.PRINT -> {
+                if (noArgs > MAX_PRINT_COLUMN_SIZE) {
+                    throw CalcException(TOO_MANY_COLUMNS, "$MAX_PRINT_COLUMN_SIZE for ${Op.PRINT.abbrev}")
+                }
                 val values = buildList(noArgs) {
                     repeat(noArgs) {
                         val formatted = when (val a = arg.next()) {

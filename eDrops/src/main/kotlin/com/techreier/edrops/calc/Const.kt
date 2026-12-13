@@ -3,6 +3,7 @@ package com.techreier.edrops.calc
 const val MAX_EXPRESSION_DEPTH = 100
 const val MAX_TOKENS = 1000
 const val MAX_TEXT_VAR_SIZE = 40
+const val MAX_PRINT_COLUMN_SIZE = 10
 const val OPERATOR_TEXT_LOG_SIZE = 8
 const val EPSILON = 1e-12
 const val TRUE = 1.0
@@ -51,6 +52,7 @@ const val UNKNOWN_OPERATOR = "UnknownOperator"
 const val CONSECUTIVE_REPEAT = "ConsecutiveRepeat"
 const val NO_REPEAT = "NoRepeat"
 const val MAX_ITERATIONS_EXCEEDED = "MaxIterationsExceeded"
+const val TOO_MANY_COLUMNS ="TooManyColumns"
 
 // Fake other variable types in presentation
 const val PRIOR_BOOLEAN = -1
