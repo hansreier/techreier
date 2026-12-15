@@ -31,6 +31,7 @@ open class TestBase() {
         val mappedTokens = items.mapIndexed { index, item ->
             when (item) {
                 is Number -> NumberToken(item.toDouble(), index)
+                is String -> TextToken(item, index)
                 is Op -> OperatorToken(item, index)
                 else -> throw IllegalArgumentException("Ukjent type i token-listen: ${item::class}")
             }

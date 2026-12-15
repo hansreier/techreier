@@ -367,5 +367,22 @@ class PreparseTest : TestBase() {
         assertPreparse(tokens(Op.REPEAT), calc, input)
     }
 
+    @Test
+    fun printTest() {
+        val input = """
+            print("x";x;"y";y)
+        """.trimIndent()
+        assertPreparse(tokens(Op.PRINT, Op.LEFTP,  "x",
+            Op.SEPARATOR, Op.X,
+            Op.SEPARATOR, "y", Op.SEPARATOR, Op.Y, Op.RIGHTP), calc, input)
+    }
+
+    @Test
+    fun untilTest() {
+        val input = "until(x<3)"
+        assertPreparse(tokens(Op.UNTIL, Op.LEFTP, Op.X, Op.LT, 3, Op.RIGHTP), calc, input)
+
+    }
+
 }
 
