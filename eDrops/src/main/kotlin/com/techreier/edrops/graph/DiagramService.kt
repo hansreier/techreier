@@ -26,7 +26,7 @@ class DiagramService {
 
         var yValue = yAxisData.tickMin
         var maxDigits = 0
-        for (i in 0..yAxisData.sectionCount) { // Calculate the label with largest number of digits
+        for (i in 0..yAxisData.sectionCount) { // Calculate the label with the largest number of digits
             val label = yValue.formatCompact(
                 decimalSeparator = metaData.decimalSeparator,
                 trimZeros = true,

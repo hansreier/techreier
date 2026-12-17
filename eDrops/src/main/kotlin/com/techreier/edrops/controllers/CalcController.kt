@@ -14,7 +14,7 @@ import com.techreier.edrops.exceptions.CalcException
 import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.forms.CalcForm
 import com.techreier.edrops.util.Trace.info
-import com.techreier.edrops.util.autoFormat
+import com.techreier.edrops.util.formatCompact
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.context.i18n.LocaleContextHolder
@@ -107,14 +107,17 @@ class CalcController(
         }
         redirectAttributes.addFlashAttribute("calcForm", calcForm)
 
+
+
         //TODO ReierAsk change when VarType.INTEGER is used e.g. for graph types. Radians is temporarily removed
         val formattedVars = calc.vars.entries
             .filter { (op, _) -> op != Op.RADIANS }
             .associate { (op, value) ->
             val formatted = when (op.varType) {
                 VarType.BOOLEAN -> if (value > 0.5) "true" else "false"
-                VarType.INTEGER -> if (value.isFinite()) value.roundToInt().toString() else value.autoFormat(decimalSeparator)
-                VarType.NUMBER -> value.autoFormat(decimalSeparator)
+                VarType.INTEGER -> if (value.isFinite()) value.roundToInt().toString() else
+                    value.formatCompact(calc.decimals, decimalSeparator)
+                VarType.NUMBER -> value.formatCompact(calc.decimals, decimalSeparator)
             }
             op to formatted
         }

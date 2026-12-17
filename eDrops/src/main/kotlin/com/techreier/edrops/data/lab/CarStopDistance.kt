@@ -26,6 +26,8 @@ object CarStopDistance : IExpression {
     """.trimIndent()
 
     val EXPR = """
+        decimals(1);
+        
         speed[kmh] = 30;
         reaction_time[s] = 1.0;
         friction = 0.25;

@@ -3,7 +3,7 @@ package com.techreier.edrops.util
 import com.techreier.edrops.config.DEFAULT_TIMEZONE
 import com.techreier.edrops.config.DOUBLE_FIXED_PRECISION_DEFAULT
 import com.techreier.edrops.config.DOUBLE_FLOAT_PRECISION_DEFAULT
-import com.techreier.edrops.config.MAX_DECIMALS
+import com.techreier.edrops.config.DECIMALS
 import org.slf4j.LoggerFactory
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
@@ -85,24 +85,11 @@ fun Double?.float(precision: Int = DOUBLE_FLOAT_PRECISION_DEFAULT): String {
     return this?.let { String.format(locale, "%.${precision}g", this) } ?: ""
 }
 
-fun Double.autoFormat(decimalSeparator: Char = '.'): String {
-    if (this == 0.0) return "0"
-    if (isNaN() || isInfinite()) return toString()
-
-    val formatted = if (this % 1.0 == 0.0 && abs(this) < 1e7) {
-        toLong().toString()
-    } else {
-        toString()
-    }
-    return if (decimalSeparator == '.') formatted
-    else formatted.replace('.', decimalSeparator)
-}
-
 fun Double.formatCompact(
-    decimals: Int = MAX_DECIMALS,
+    decimals: Int = DECIMALS,
     decimalSeparator: Char = '.',
     trimZeros: Boolean = true,
-    minThreshold: Double = 1e-12,
+    minThreshold: Double = 0.0,
     scientificUpper: Double = 1e7
 ): String {
     if (!this.isFinite()) return this.toString()

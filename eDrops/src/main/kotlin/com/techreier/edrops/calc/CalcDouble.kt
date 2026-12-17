@@ -8,9 +8,10 @@ import com.techreier.edrops.calc.Op.Companion.variables
 import com.techreier.edrops.calc.utils.PrintRow
 import com.techreier.edrops.calc.utils.VarType
 import com.techreier.edrops.calc.utils.varType
+import com.techreier.edrops.config.MAX_DECIMALS
 import com.techreier.edrops.exceptions.CalcException
 import com.techreier.edrops.util.Trace.err
-import com.techreier.edrops.util.autoFormat
+import com.techreier.edrops.util.formatCompact
 import kotlin.Double.Companion.NaN
 import kotlin.collections.contains
 import kotlin.math.E
@@ -42,13 +43,14 @@ private const val RADIANS_TO_DEGREES = 180 / PI
 class CalcDouble : Calc<Double>() {
     override val type: KClass<Double> = Double::class
     override val vars: MutableMap<OpI, Double> = mutableMapOf()
+    var decimals = 4
 
     init {
         operators += setOf(
             Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS,
             Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2, Op.SQRT,
             Op.E, Op.PI, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM,
-            Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT
+            Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT, Op.DECIMALS
         )
 
         this[Op.RADIANS] = TRUE
@@ -351,7 +353,7 @@ class CalcDouble : Calc<Double>() {
                 val values = buildList(noArgs) {
                     repeat(noArgs) {
                         val formatted = when (val a = arg.next()) {
-                            is Double -> a.autoFormat(decimalSeparator)
+                            is Double -> a.formatCompact(decimals, decimalSeparator)
                             else -> a.toString()
                         }
                         add(formatted)
@@ -361,7 +363,13 @@ class CalcDouble : Calc<Double>() {
                 r.add(TRUE)
             }
 
-
+            Op.DECIMALS -> {
+                x = arg.nextDouble()
+                if (x !in 0.0..MAX_DECIMALS.toDouble())
+                    throw CalcException(DECIMAL_RANGE, " [0..$MAX_DECIMALS] for ${Op.DECIMALS.abbrev}")
+                decimals = x.roundToInt()
+                r.add(TRUE)
+            }
 
             Op.E -> {
                 r.add(E)

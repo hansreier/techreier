@@ -91,6 +91,7 @@ enum class Op(
     REPEAT("repeat",0,1, PRIOR_BOOLEAN),
     UNTIL("until", 1,1, PRIOR_BOOLEAN),
     PRINT("print", -1, 1, PRIOR_BOOLEAN),
+    DECIMALS("decimals",1,1, PRIOR_BOOLEAN),
     RES("res", 0, 1),
     LEFTP("(", -1, 1, 1),
     RIGHTP(")", -1, 1, 1);
@@ -117,10 +118,10 @@ enum class Op(
         val variables = setOf(G, T,  DT, X, DX, Y, DY, Z, U, V, W, M, F, K, P, Q, S, RES, RADIANS)
         val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE, UNTIL, REPEAT, PRINT) //not unique list
         val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT) // Functions without arguments is considered as a quasi-constant
-        val controls = setOf(REPEAT, UNTIL, PRINT)
+        val controls = setOf(REPEAT, UNTIL, DECIMALS)
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,
-            POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT, UNTIL, PRINT
+            POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT, UNTIL, PRINT, DECIMALS
         ) + unaryOperators
         const val DEFAULT_LEVEL = 2
 

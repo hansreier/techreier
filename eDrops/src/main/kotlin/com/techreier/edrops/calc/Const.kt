@@ -53,6 +53,7 @@ const val CONSECUTIVE_REPEAT = "ConsecutiveRepeat"
 const val NO_REPEAT = "NoRepeat"
 const val MAX_ITERATIONS_EXCEEDED = "MaxIterationsExceeded"
 const val TOO_MANY_COLUMNS ="TooManyColumns"
+const val DECIMAL_RANGE="DecimalRange"
 
 // Fake other variable types in presentation
 const val PRIOR_BOOLEAN = -1
