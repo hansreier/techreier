@@ -57,7 +57,7 @@ class UtilTest {
         Trace.level = TraceLevel.DEBUG
         val position = 2
         val parseError = ParseError("key",position,"^")
-        val errorIndicator = errorIndicator("x^^2", parseError);
+        val errorIndicator = errorIndicator("x^^2", parseError)
         Trace.debug("Error position=$position errorIndicator=$errorIndicator")
         assertNotNull(errorIndicator)
         assertEquals("???",errorIndicator.substring(position, position + 3))
@@ -85,6 +85,70 @@ class UtilTest {
         Trace.debug("Error position=$position errorIndicator=$errorIndicator")
         assertNotNull(errorIndicator)
         assertEquals("navn == \"Ola\" +???", errorIndicator)
+    }
+
+    @Test
+    fun doubleFormatPositiveTest() {
+        val double = 32.1300
+        val text = double.formatCompact(4)
+        Trace.info(text)
+        assertEquals("32.13", text)
+    }
+
+    @Test
+    fun doubleFormatRoundositiveTest() {
+        val double = 32.13504999
+        val text = double.formatCompact(4)
+        Trace.info(text)
+        assertEquals("32.135", text)
+    }
+
+    @Test
+    fun doubleFormatNegativeTest() {
+        val double = -32.1300
+        val text = double.formatCompact(4)
+        Trace.info(text)
+        assertEquals("-32.13", text)
+    }
+
+    @Test
+    fun doubleFormatZeroTest() {
+        val double = 0.0
+        val text = double.formatCompact(4)
+        Trace.info(text)
+        assertEquals("0", text)
+    }
+
+    @Test
+    fun doubleFormatPositiveETest() {
+        val double = 13.3E22
+        val text = double.formatCompact(4)
+        Trace.info(text)
+        assertEquals("1.33E23", text)
+    }
+
+    @Test
+    fun doubleFormatNegativeETest() {
+        val double = -13.3E22
+        val text = double.formatCompact(4)
+        Trace.info(text)
+        assertEquals("-1.33E23", text)
+    }
+
+    @Test
+    fun doubleFormatE99Test() {
+        val double = 9.99999E23
+        val text = double.formatCompact(4)
+        Trace.info(text)
+        assertEquals("1.0E24", text)
+    }
+
+    @Test
+    fun doubleFormatE99WithZerosTest() {
+        val double = 9.99999E23
+        val text = double.formatCompact(decimals =  4, trimZeros = false)
+        Trace.info(text)
+        assertEquals("1.0000E24", text)
     }
 
 }

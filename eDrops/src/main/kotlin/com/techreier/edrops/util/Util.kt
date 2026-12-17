@@ -18,6 +18,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.round
 
 private val logger = LoggerFactory.getLogger("com.techreier.edrops.util")
 const val DATE_PATTERN = "dd.MM.yyyy"
@@ -110,6 +114,49 @@ fun Double.autoFormat(decimalSeparator: Char = '.'): String {
     }
     return if (decimalSeparator == '.') formatted
     else formatted.replace('.', decimalSeparator)
+}
+
+fun Double.formatCompact(
+    decimals: Int = 2,
+    decimalSeparator: Char = '.',
+    trimZeros: Boolean = true
+): String {
+    if (!this.isFinite()) return this.toString()
+    if (this == 0.0) {
+        return if (trimZeros || decimals <= 0) "0" else "0$decimalSeparator${"0".repeat(decimals)}"
+    }
+
+    val absVal = abs(this)
+    val useScientific = absVal >= 1e7 || absVal < 1e-4
+
+    var exp = if (useScientific) floor(log10(absVal)).toInt() else 0
+    val mantissa = this / 10.0.pow(exp)
+
+    val factor = 10.0.pow(decimals)
+    var rounded = round(mantissa * factor) / factor
+
+    if (useScientific && abs(rounded) >= 10.0) {
+        rounded /= 10.0
+        exp += 1
+    }
+
+    val raw = rounded.toString()
+    val numStr = if (trimZeros) {
+        if (decimalSeparator == '.') raw else raw.replace('.', decimalSeparator)
+    } else {
+        val dotIdx = raw.indexOf('.')
+        if (decimals <= 0) {
+            if (dotIdx == -1) raw else raw.substring(0, dotIdx)
+        } else if (dotIdx == -1) {
+            raw + decimalSeparator + "0".repeat(decimals)
+        } else {
+            val intPart = raw.substring(0, dotIdx)
+            val decPart = raw.substring(dotIdx + 1).padEnd(decimals, '0').take(decimals)
+            "$intPart$decimalSeparator$decPart"
+        }
+    }
+
+    return if (useScientific) "${numStr}E$exp" else numStr
 }
 
 fun String.strip(): String {
