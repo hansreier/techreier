@@ -119,16 +119,16 @@ fun Double.autoFormat(decimalSeparator: Char = '.'): String {
 fun Double.formatCompact(
     decimals: Int = 2,
     decimalSeparator: Char = '.',
-    trimZeros: Boolean = true
+    trimZeros: Boolean = true,
+    minThreshold: Double = 1e-12
 ): String {
     if (!this.isFinite()) return this.toString()
-    if (this == 0.0) {
+    val absVal = abs(this)
+    if (this == 0.0 || absVal < minThreshold) {
         return if (trimZeros || decimals <= 0) "0" else "0$decimalSeparator${"0".repeat(decimals)}"
     }
 
-    val absVal = abs(this)
-    val useScientific = absVal >= 1e7 || absVal < 1e-4
-
+    val useScientific = absVal !in 1e-3..<1e7
     var exp = if (useScientific) floor(log10(absVal)).toInt() else 0
     val mantissa = this / 10.0.pow(exp)
 
@@ -142,7 +142,8 @@ fun Double.formatCompact(
 
     val raw = rounded.toString()
     val numStr = if (trimZeros) {
-        if (decimalSeparator == '.') raw else raw.replace('.', decimalSeparator)
+        val trimmed = if (raw.endsWith(".0")) raw.dropLast(2) else raw
+        if (decimalSeparator == '.') trimmed else trimmed.replace('.', decimalSeparator)
     } else {
         val dotIdx = raw.indexOf('.')
         if (decimals <= 0) {
@@ -158,7 +159,6 @@ fun Double.formatCompact(
 
     return if (useScientific) "${numStr}E$exp" else numStr
 }
-
 fun String.strip(): String {
     val result = this.replaceFirst('\n'.toString(), "")
     return result
