@@ -8,15 +8,12 @@ import org.slf4j.LoggerFactory
 import org.springframework.context.MessageSource
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.util.StringUtils
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log10
@@ -88,21 +85,6 @@ fun Double?.float(precision: Int = DOUBLE_FLOAT_PRECISION_DEFAULT): String {
     return this?.let { String.format(locale, "%.${precision}g", this) } ?: ""
 }
 
-// TODO ReierAsk. JVM dependencies are still here
-fun Double.axisFormat(
-    maxDecimals: Int = MAX_DECIMALS,
-    decimalSeparator: Char = '.',
-    minThreshold: Double = 1e-12
-): String {
-    if (abs(this) < minThreshold) return "0"
-
-    val pattern = if (abs(this) !in 0.001..<10000.0) "0.##E0" else "0." + "#".repeat(maxDecimals)
-    val symbols = DecimalFormatSymbols(Locale.US).apply {
-        this.decimalSeparator = decimalSeparator
-    }
-    return DecimalFormat(pattern, symbols).format(this)
-}
-
 fun Double.autoFormat(decimalSeparator: Char = '.'): String {
     if (this == 0.0) return "0"
     if (isNaN() || isInfinite()) return toString()
@@ -117,10 +99,11 @@ fun Double.autoFormat(decimalSeparator: Char = '.'): String {
 }
 
 fun Double.formatCompact(
-    decimals: Int = 2,
+    decimals: Int = MAX_DECIMALS,
     decimalSeparator: Char = '.',
     trimZeros: Boolean = true,
-    minThreshold: Double = 1e-12
+    minThreshold: Double = 1e-12,
+    scientificUpper: Double = 1e7
 ): String {
     if (!this.isFinite()) return this.toString()
     val absVal = abs(this)
@@ -128,7 +111,7 @@ fun Double.formatCompact(
         return if (trimZeros || decimals <= 0) "0" else "0$decimalSeparator${"0".repeat(decimals)}"
     }
 
-    val useScientific = absVal !in 1e-3..<1e7
+    val useScientific = absVal !in 1e-3..<scientificUpper
     var exp = if (useScientific) floor(log10(absVal)).toInt() else 0
     val mantissa = this / 10.0.pow(exp)
 

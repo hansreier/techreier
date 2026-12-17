@@ -231,5 +231,26 @@ class DoubleTest {
         assertEquals("1.1102E-16", text)
     }
 
+    @Test
+    fun doubleFormatFloatingPointNoiseDefaultDecimalsTest() {
+        val text = 2.00000000001.formatCompact()
+        Trace.info(text)
+        assertEquals("2", text)
+        val textWithOne = 2.10000000001.formatCompact()
+        Trace.info(textWithOne)
+        assertEquals("2.1", textWithOne)
+    }
+
+    @Test
+    fun doubleFormatScientificUpperLowerTest() {
+        val double = 500000.0
+        val text = double.formatCompact(scientificUpper = 1e5)
+        Trace.info(text)
+        assertEquals("5E5", text)
+        val negativeText = (-500000.0).formatCompact(scientificUpper = 1e5)
+        Trace.info(negativeText)
+        assertEquals("-5E5", negativeText)
+    }
+
 
 }

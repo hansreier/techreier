@@ -4,7 +4,7 @@ package com.techreier.edrops.graph
 import com.techreier.edrops.util.Trace
 import com.techreier.edrops.config.*
 import com.techreier.edrops.util.Scope
-import com.techreier.edrops.util.axisFormat
+import com.techreier.edrops.util.formatCompact
 import org.springframework.stereotype.Service
 import kotlin.math.abs
 import kotlin.math.max
@@ -27,8 +27,10 @@ class DiagramService {
         var yValue = yAxisData.tickMin
         var maxDigits = 0
         for (i in 0..yAxisData.sectionCount) { // Calculate the label with largest number of digits
-            val label = yValue.axisFormat(
+            val label = yValue.formatCompact(
                 decimalSeparator = metaData.decimalSeparator,
+                trimZeros = true,
+                scientificUpper = 1e5,
                 minThreshold = yAxisData.subTickStep / 10
             )
             Trace.debug(Scope.GRAPH,"label=$label")
@@ -101,8 +103,10 @@ class DiagramService {
             AxisTick(
                 tickLine = LineSegment(x1 = xPx, y1 = yMinPx, x2 = xPx, y2 = yMinPx + TICK_LENGTH),
                 labelPoint = Point(x = xPx, y = yMinPx + X_LABEL_OFFSET + fontScale),
-                label = xValue.axisFormat(
+                label = xValue.formatCompact(
                     decimalSeparator = axisData.decimalSeparator,
+                    trimZeros = true,
+                    scientificUpper = 1e5,
                     minThreshold = axisData.subTickStep / 10),
                 textAlignment = TextAlignment.CENTER
             )
@@ -172,9 +176,11 @@ private fun createYAxis(
         AxisTick(
             tickLine = LineSegment(x1 = xMinPx, y1 = yPx, x2 = xMinPx - TICK_LENGTH, y2 = yPx),
             labelPoint = Point(x = xMinPx - Y_LABEL_OFFSET, y = yPx + 4.0),
-            label = yValue.axisFormat(
+            label = yValue.formatCompact(
                 minThreshold = axisData.subTickStep / 10,
-                decimalSeparator = axisData.decimalSeparator),
+                decimalSeparator = axisData.decimalSeparator,
+                trimZeros = true,
+                scientificUpper = 1e5),
                 textAlignment = TextAlignment.END
         )
     }
