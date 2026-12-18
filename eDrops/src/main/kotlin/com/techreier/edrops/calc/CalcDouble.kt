@@ -301,12 +301,14 @@ class CalcDouble : Calc<Double>() {
                 r.add(10.0.pow(x))
             }
 
+            // Calculate hypotenuse
             Op.HYP -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
                 r.add(hypot(x, y))
             }
 
+            // Right triangle leg from hypotenuse x and leg y: sqrt(x^2 - y^2)
             Op.GYP -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()

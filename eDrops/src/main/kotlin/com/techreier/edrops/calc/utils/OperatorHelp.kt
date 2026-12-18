@@ -9,6 +9,7 @@ fun operatorHelp(model : Model) {
     val supportedFunctions = Op.functions.filter { it in CalcDouble().operators }.toSet()
     model.addAttribute("operatorText", Op.toString(Op.basicOperators + Op.parenthesis))
     model.addAttribute("funcText", Op.toString(supportedFunctions))
+    model.addAttribute("controlText", Op.toString(Op.controls))
     model.addAttribute("constText", Op.toString(Op.constants))
     model.addAttribute("varText", Op.toString(Op.variables))
 }
