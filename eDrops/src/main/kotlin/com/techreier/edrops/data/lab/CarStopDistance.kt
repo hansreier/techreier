@@ -14,14 +14,14 @@ object CarStopDistance : IExpression {
     val ABOUT_NB = """
         Beregner reaksjonslengde, bremselengde og total stopplengde for en bil (i meter).  
 
-        - Juster **speed_kmh** (km/t), **reaction_time** (sekunder) og **friction**.
+        - Juster **speed[kmh]** (km/t), **reaction_time[s]** (sekunder) og **friction**.
         - Typisk friksjon: **0.8** (tørr asfalt), **0.5** (våt asfalt), **0.25** (snø) og **0.15** (is).
     """.trimIndent()
 
     val ABOUT_EN = """
         Calculates reaction distance, braking distance, and total stopping distance for a car (in meters).  
 
-         - Adjust **speed_kmh** (km/h), **reaction_time** (seconds), and **friction**.
+         - Adjust **speed[kmh]** (km/h), **reaction_time[s]** (seconds), and **friction**.
          - Typical friction: **0.8** (dry asphalt), **0.5** (wet asphalt), **0.25** (snow), and **0.15** (ice).
     """.trimIndent()
 
