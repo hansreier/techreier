@@ -73,7 +73,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
         skipJump = IntArray(exprList.size) { -1 }
 
         val ifStack = ArrayDeque<IfState>()
-        val repeatStack = ArrayDeque<Pair<Int, Int>>() // (index, pos)
+        val repeatStack = ArrayDeque<RepeatState>()
 
         for (i in exprList.indices) {
             val lastOperatorToken = exprList[i].tokens.lastOrNull { it is OperatorToken } as? OperatorToken
@@ -82,14 +82,22 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
             when (op) {
                 Op.REPEAT -> {
-                    repeatStack.addLast(i to pos)
+                    repeatStack.addLast(RepeatState(repeatIndex = i, repeatPos = pos))
+                }
+
+                Op.BREAK -> {
+                    val state = repeatStack.lastOrNull()
+                        ?: throw ParseException("Break without repeat", ParseError(NO_REPEAT, pos, op.abbrev))
+                    state.breakIndices.add(i)
                 }
 
                 Op.UNTIL -> {
-                    val (repeatIndex, _) = repeatStack.removeLastOrNull()
-                        ?: throw ParseException("Until without repeat", ParseError(NO_REPEAT,
-                            pos, op.abbrev))
-                    boolJump[i] = repeatIndex
+                    val state = repeatStack.removeLastOrNull()
+                        ?: throw ParseException("Until without repeat", ParseError(NO_REPEAT, pos, op.abbrev))
+                    boolJump[i] = state.repeatIndex
+                    for (breakIdx in state.breakIndices) {
+                        skipJump[breakIdx] = i + 1
+                    }
                 }
 
                 Op.IF -> {
@@ -134,7 +142,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
         }
 
         if (repeatStack.isNotEmpty()) {
-            val (_, repeatPos) = repeatStack.last()
+            val repeatPos = repeatStack.last().repeatPos
             throw ParseException("Missing until", ParseError(MISSING_UNTIL, repeatPos, Op.REPEAT.abbrev))
         }
         if (ifStack.isNotEmpty()) {
@@ -181,6 +189,10 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                     Op.REPEAT -> {
                         count = 0
                         i++
+                    }
+
+                    Op.BREAK -> {
+                        i = skipJump[i]
                     }
 
                     Op.UNTIL -> {
@@ -292,6 +304,12 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
         val ifPos: Int,
         var hasElse: Boolean = false,
         val exitIndices: MutableList<Int> = mutableListOf()
+    )
+
+    private class RepeatState(
+        val repeatIndex: Int,
+        val repeatPos: Int,
+        val breakIndices: MutableList<Int> = mutableListOf()
     )
 
 }
