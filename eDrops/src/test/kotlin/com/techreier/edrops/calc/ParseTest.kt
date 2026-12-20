@@ -253,6 +253,53 @@ class ParseTest {
     }
 
     @Test
+    fun crossedNestingReverseTest() {
+        val input = "if (x > 0); repeat; x = x + 1; endif; until (x > 5)"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(MISSING_UNTIL, e.parseError.key)
+    }
+
+    @Test
+    fun repeatInsideIfInsideRepeatTest() {
+        val input = """
+            x = 0;                 // 0
+            repeat;                // 1
+                if (x == 0);       // 2
+                    repeat;        // 3
+                        x = 1;     // 4
+                    until (x > 0); // 5
+                endif;             // 6
+            until (x > 5);         // 7
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+
+        assertThat(expr.boolJump).containsExactly(-1, -1, 7, -1, -1, 3, -1, 1)
+        assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1, -1, -1, -1, -1)
+    }
+
+    @Test
+    fun crossedNestingAfterValidIfTest() {
+        val input = """
+            x = 0;
+            if (x == 0);
+                x = 1;
+            endif;
+            repeat;
+                if (x > 0);
+            until (x > 5);
+            endif;
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(MISSING_ENDIF, e.parseError.key)
+    }
+
+    @Test
     fun missingRepeatTest() {
 
         val input = "break"

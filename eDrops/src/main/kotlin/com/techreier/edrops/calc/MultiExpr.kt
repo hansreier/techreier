@@ -94,6 +94,9 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 Op.UNTIL -> {
                     val state = repeatStack.removeLastOrNull()
                         ?: throw ParseException("Until without repeat", ParseError(NO_REPEAT, pos, op.abbrev))
+                    if (ifStack.isNotEmpty() && (ifStack.last().condIndex > state.repeatIndex)) {
+                        throw ParseException(MISSING_ENDIF, ParseError(MISSING_ENDIF, pos, op.abbrev))
+                    }
                     boolJump[i] = state.repeatIndex
                     for (breakIdx in state.breakIndices) {
                         skipJump[breakIdx] = i + 1
@@ -129,6 +132,9 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 Op.ENDIF -> {
                     val state = ifStack.removeLastOrNull()
                         ?: throw ParseException("Endif without if", ParseError(NO_IF, pos, op.abbrev))
+                    if (repeatStack.isNotEmpty() && repeatStack.last().repeatIndex > state.condIndex) {
+                        throw ParseException("Missing until", ParseError(MISSING_UNTIL, pos, op.abbrev))
+                    }
                     if (!state.hasElse) {
                         boolJump[state.condIndex] = i + 1
                     }
