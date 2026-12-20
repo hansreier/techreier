@@ -381,5 +381,32 @@ class ParseTest {
          assertEquals(EMPTY_PARENTHESIS, e.parseError.key)
     }
 
+    @Test
+    fun combinedCalculationTest() {
+
+        val input = """
+            n = 1;                         // 0
+            total = 0;                     // 1
+            repeat;                        // 2
+                if (n > 6);                // 3
+                    break;                 // 4
+                elseif (n == 2);           // 5
+                    total = total + n * n; // 6
+                elseif (n == 4);           // 7
+                    total = total + n * n; // 8
+                else;                      // 9
+                    total = total + 1;     // 10
+                endif;                     // 11
+                n = n + 1;                 // 12
+            until (n > 10);                // 13
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+
+        assertThat(expr.boolJump).containsExactly(-1, -1, -1, 5, -1, 7, -1, 10, -1, -1, -1, -1, -1, 2)
+        assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1, 14, 12, -1, 12, -1, 12, -1, -1, -1, -1)
+    }
+
 
 }
