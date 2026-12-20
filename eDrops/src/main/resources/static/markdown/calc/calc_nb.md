@@ -4,7 +4,7 @@ Det enkleste er bare å trykke «Beregne» i eksemplet for løsning av en anneng
 I spørsmålstegn-knappen finner du en oversikt over tilgjengelige matematiske symboler, funksjoner, konstanter og predefinerte variabler.
 
 - **Formler:** Du kan ha flere. En variabel tilordnes ett resultat som kan brukes i etterfølgende formler.
-- **Kommandoer:** Er alltid på toppnivå i et uttrykk. Returnerer alltid et resultat. 
+- **Kommandoer:** Er alltid på toppnivå i et uttrykk. Returnerer alltid et resultat. Kan også styre programflyten.
 - **Variabler:** Bruk de predefinerte variablene (res viser siste resultat), eller definer dine egne før likhetstegnet.
 - **Skilletegn:** Bruk alltid `;` mellom uttrykk og mellom funksjonsparametre.
 - **Linjeskift og kommentarer:** Kalkulatoren bryr seg ikke om linjeskift, og du kan legge inn kommentarer i koden.
@@ -49,19 +49,24 @@ noe som tilordner 0 (false) til radians i stedet for å beregne sin(90) i grader
 Tabellvisning på skjerm (Se også mal for bil bremselengde): 
 ```
 x = 0;
-print("x";"y");
+print("x";"y";"note");
 repeat;
    x=x+1;
    y=x^2;
-   print(x;y);
+   if (y > 10);
+      print(x;y;"large");
+   else;
+      print(x;y;"small");
+   endif;
 until(x >= 5);
 ```
+Eksemplet viser også noen kontroll flyt kommandoer.  
 
 ### Om kalkulatoren
 
 Deler:
 - Preparse: Enkle syntaks-sjekker og tokenisering
-- Parse: Omorganisering av tokens ved hjelp av en rekursiv parser til en instruksjonsliste for RPN
+- Parse: Omorganisering av tokens ved hjelp av en rekursiv parser til en instruksjonsliste for RPN, inkludert kontrollstrukturer. 
 - Beregne: Utføre RPN-beregninger på stakken ved hjelp av RPN-instruksjonslisten
 - Variable: Du kan bruke flyttalls-variable i parser og beregning
 - Tavle: En digital tavle der fleruttrykk beregnes i sekvens, inkludert enkle løkker. 
@@ -71,3 +76,5 @@ Parseren returnerer en kompilert liste med tokens som skal brukes til påfølgen
 Dette gir grunnlaget for repeterbare beregninger uten ny parsing av matematiske formler.
 Med repeterbare beregninger er det lett å utvide med grafikk; inkludert tidsbaserte simuleringer basert på fysiske lover.
 Resultat lagres bare midlertidig og ikke i noen database.
+Jeg kaller dette enkle skriptspråket for Ask, 
+navngitt etter den norske skogkatt arkitekten som sitter på kontorstolen ved siden av meg.

@@ -8,8 +8,8 @@ import org.springframework.ui.Model
 fun operatorHelp(model : Model) {
     val supportedFunctions = Op.functions.filter { it in CalcDouble().operators }.toSet()
     model.addAttribute("operatorText", Op.toString(Op.basicOperators + Op.parenthesis))
-    model.addAttribute("funcText", Op.toString(supportedFunctions))
+    model.addAttribute("funcText", Op.toString(supportedFunctions - Op.controls))
     model.addAttribute("controlText", Op.toString(Op.controls))
-    model.addAttribute("constText", Op.toString(Op.constants))
+    model.addAttribute("constText", Op.toString(Op.constants - Op.controls))
     model.addAttribute("varText", Op.toString(Op.variables))
 }

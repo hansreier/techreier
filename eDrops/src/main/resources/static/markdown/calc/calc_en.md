@@ -4,7 +4,7 @@ The easiest way to get started is simply to press "Calculate" in the quadratic e
 Under the question mark button, you will find an overview of available mathematical symbols, functions, constants, and predefined variables.
 
 - **Formulas:** You can have several. A variable is assigned a single result that can be used in subsequent formulas.
-- **Commands:** Are always at the top level of an expression. Always return a result.
+- **Commands:** Are always at the top level of an expression. Always return a result. Can also control the flow.
 - **Variables:** Use the predefined variables (`res` shows the last result), or define your own before the equals sign.
 - **Separators:** Always use `;` between expressions and between function parameters.
 - **Line breaks and comments:** The calculator ignores line breaks, and you can add comments to the code.
@@ -49,19 +49,25 @@ which assigns 0 (false) to radians instead of calculating sin(90) in degrees.
 Table view on screen (See also the braking distance template):
 ```
 x = 0;
-print("x";"y");
+print("x";"y";"note");
 repeat;
    x=x+1;
    y=x^2;
-   print(x;y);
+   if (y > 10);
+      print(x;y;"large");
+   else;
+      print(x;y;"small");
+   endif;
 until(x >= 5);
 ```
+
+The example also shows some control flow commands. 
 
 ### About the calculator
 
 Parts:
 - Preparse: Simple syntax checks and tokenization
-- Parse: Reordering tokens using a recursive parser into an instruction list for RPN
+- Parse: Reordering tokens using a recursive parser into an instruction list for RPN, including a statement parser. 
 - Calculate: Executing RPN calculations on the stack using the RPN instruction list
 - Variables: You can use floating-point variables in parsing and calculation
 - Board: A digital board where multiple expressions are calculated in sequence, including simple loops
@@ -70,4 +76,6 @@ Parts:
 The parser returns a compiled list of tokens to be used for subsequent calculations.
 This provides the foundation for repeatable calculations without reparsing mathematical formulas.
 With repeatable calculations, it is easy to extend with graphics; including time-based simulations based on physical laws.
-Results are only stored temporarily and not in any database.
+Results are only stored temporarily and not in any database. 
+I call this simple script language for Ask, 
+named after the Norwegian forest cat architect on the chair next to me. 

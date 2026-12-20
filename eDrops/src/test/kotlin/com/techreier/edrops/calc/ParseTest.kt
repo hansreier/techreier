@@ -1,13 +1,16 @@
 package com.techreier.edrops.calc
 
+import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.util.Trace.level
 import com.techreier.edrops.util.Trace.trace
 import com.techreier.edrops.util.TraceLevel
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
-class ParseStatementsTest {
+class ParseTest {
 
     val calc = CalcDouble()
 
@@ -28,7 +31,6 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
         assertThat(expr.boolJump).containsExactly(-1, -1, -1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1)
     }
@@ -45,7 +47,6 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
         assertThat(expr.boolJump).containsExactly(-1, -1, -1, 1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1)
     }
@@ -66,7 +67,6 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
 
         assertThat(expr.boolJump).containsExactly(-1, -1, -1, -1, -1, -1, 4, 1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1, -1, -1, -1, -1)
@@ -88,7 +88,6 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
 
         assertThat(expr.boolJump).containsExactly(-1, 3, -1, 6, -1, -1, -1, -1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1, 8, -1, 8, -1, -1)
@@ -112,7 +111,6 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
 
         assertThat(expr.boolJump).containsExactly(-1, 8, 5, -1, -1, -1, -1, -1, -1, -1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1, 7, -1, -1, 10, -1, -1)
@@ -138,7 +136,6 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
 
         assertThat(expr.boolJump).containsExactly(-1, 3, -1, 10, 7, -1, -1, -1, -1, -1, -1, -1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1, 12, -1, -1, 9, -1, -1, 12, -1, -1)
@@ -160,7 +157,6 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
 
         assertThat(expr.boolJump).containsExactly(-1, -1, 5, -1, -1, -1, -1, 1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1, 7, -1, -1, -1)
@@ -182,10 +178,160 @@ class ParseStatementsTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.parseStatements()
 
         assertThat(expr.boolJump).containsExactly(-1, 6, -1, -1, 2, -1, -1, -1)
         assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1, -1, 8, -1, -1)
+    }
+
+    @Test
+    fun breakInsideRepeatTest() {
+
+        val input = """
+            x = 0;               // 0
+            repeat;              // 1
+                x = x + 1;       // 2
+                if (x == 3);     // 3
+                    break;       // 4
+                endif;           // 5
+            until (x > 5);       // 6
+            y = 1;               // 7
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+
+        assertThat(expr.boolJump).containsExactly(-1, -1, -1, 6, -1, -1, 1, -1)
+        assertThat(expr.skipJump).containsExactly(-1, -1, -1, -1, 7, -1, -1, -1)
+    }
+
+    @Test
+    fun multipleElseIfTest() {
+
+        val input = """
+            x = 3;               // 0
+            if (x == 1);         // 1
+                y = 1;           // 2
+            elseif (x == 2);     // 3
+                y = 2;           // 4
+            elseif (x == 3);     // 5
+                y = 3;           // 6
+            else;                // 7
+                y = 4;           // 8
+            endif;               // 9
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+
+        assertThat(expr.boolJump).containsExactly(-1, 3, -1, 5, -1, 8, -1, -1, -1, -1)
+        assertThat(expr.skipJump).containsExactly(-1, -1, -1, 10, -1, 10, -1, 10, -1, -1)
+    }
+
+    @Test
+    fun emptyIfTest() {
+
+        val input = """
+            x = 1;               // 0
+            if (x > 0);          // 1
+            endif;               // 2
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+
+        assertThat(expr.boolJump).containsExactly(-1, 3, -1)
+        assertThat(expr.skipJump).containsExactly(-1, -1, -1)
+    }
+
+    @Test
+    fun crossedNestingTest() {  //TODO ReierAsk gikk rett gjennom
+        val input = "repeat; if (x > 0); until (x > 5); endif"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(MISSING_ENDIF, e.parseError.key)
+    }
+
+    @Test
+    fun missingRepeatTest() {
+
+        val input = "break"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(NO_REPEAT, e.parseError.key)
+    }
+
+    @Test
+    fun missingUntilTest() {
+        val input = "repeat; x = x + 1;"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(MISSING_UNTIL, e.parseError.key)
+    }
+
+    @Test
+    fun missingRepeatForUntilTest() {
+        val input = "until(x > 5)"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(NO_REPEAT, e.parseError.key)
+    }
+
+    @Test
+    fun missingEndifTest() {
+        val input = "if (x > 0); x = 1;"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(MISSING_ENDIF, e.parseError.key)
+    }
+
+    @Test
+    fun missingIfForElseTest() {
+        val input = "else; x = 1; endif"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(NO_IF, e.parseError.key)
+    }
+
+    @Test
+    fun missingIfForElseifTest() {
+        val input = "elseif (x > 0); x = 1; endif"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(ELSEIF_WITHOUT_IF, e.parseError.key)
+    }
+
+    @Test
+    fun missingIfForEndifTest() {
+        val input = "endif"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(NO_IF, e.parseError.key)
+    }
+
+    @Test
+    fun missingConditionInIfTest() {
+        val input = "if (); x = 1; endif"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(EMPTY_PARENTHESIS, e.parseError.key)
+    }
+
+    @Test
+    fun missingConditionInUntilTest() {
+        val input = "repeat; x = 1; until()"
+
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+         assertEquals(EMPTY_PARENTHESIS, e.parseError.key)
     }
 
 
