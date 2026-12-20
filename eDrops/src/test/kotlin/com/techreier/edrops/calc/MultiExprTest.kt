@@ -54,7 +54,7 @@ class MultiExprTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.calculate()
+        expr.calculateOld()
 
         assertEquals(1.0, expr[Op.X])
     }
@@ -136,7 +136,7 @@ class MultiExprTest {
         val expr = MultiExpr(calc, input)
 
         expr.parse()
-        expr.calculate()
+        expr.calculateOld()
         assertEquals(1.0, expr[Op.Y])
         assertEquals(5.0, expr[VarOp("reier")])
         assertEquals(8.0, expr[VarOp("hans")])
@@ -186,7 +186,7 @@ class MultiExprTest {
 
         val start = MultiExpr(calc, startValues)
         start.parse()
-        start.calculate()
+        start.calculateOld()
 
         val input = """
            y = sin(x) + cos(x);
@@ -197,7 +197,7 @@ class MultiExprTest {
         expr.parse()
 
         do {
-            expr.calculate()
+            expr.calculateOld()
             trace(Scope.CALC,"x=${calc[Op.X]}, y=${calc[Op.Y]}")
         } while (calc[Op.X] < 3)
 
@@ -209,7 +209,7 @@ class MultiExprTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.calculate()
+        expr.calculateOld()
 
         assertEquals(5.0, calc[Op.X])
         assertEquals(7.0, calc[Op.Y])
@@ -222,7 +222,7 @@ class MultiExprTest {
 
         val expr = MultiExpr(calc, input)
         expr.parse()
-        expr.calculate()
+        expr.calculateOld()
     }
 
 }

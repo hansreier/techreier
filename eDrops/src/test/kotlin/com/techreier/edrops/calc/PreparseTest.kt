@@ -384,5 +384,36 @@ class PreparseTest : TestBase() {
 
     }
 
+    @Test
+    fun ifTest() {
+        val input = "if (x<3)"
+        assertPreparse(tokens(Op.IF, Op.LEFTP, Op.X, Op.LT, 3, Op.RIGHTP), calc, input)
+
+    }
+
+    @Test
+    fun elseTest() {
+        val input = "else"
+        assertPreparse(tokens(Op.ELSE), calc, input)
+    }
+
+    @Test
+    fun elseIfTest() {
+        val input = "elseIf ( x > 5)"
+        assertPreparse(tokens(Op.ELSEIF, Op.LEFTP, Op.X, Op.GT, 5, Op.RIGHTP), calc, input)
+    }
+
+    @Test
+    fun endIfTest() {
+        val input = "endif"
+        assertPreparse(tokens(Op.ENDIF), calc, input)
+    }
+
+    @Test
+    fun breakTest() {
+        val input = "break"
+        assertPreparse(tokens(Op.BREAK), calc, input)
+    }
+
 }
 

@@ -319,7 +319,7 @@ class CalcDouble : Calc<Double>() {
                 r.add(PI)
             }
 
-            Op.TRUE -> {
+            Op.TRUE, Op.ELSE, Op.REPEAT, Op.ENDIF, Op.BREAK -> {
                 r.add(TRUE)
             }
 
@@ -337,10 +337,6 @@ class CalcDouble : Calc<Double>() {
                 val x = arg.nextDouble()
                 val flag = arg.nextDouble()
                 r.add(if (flag > 0.5) x else y)
-            }
-
-            Op.REPEAT -> {
-                r.add(TRUE)
             }
 
             Op.UNTIL -> {

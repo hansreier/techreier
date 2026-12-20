@@ -24,7 +24,8 @@ abstract class Calc<T: Any> {
         Op.ADD,Op.LOG10, Op.POW10,
         Op.SUBTRACT, Op.DIVIDE, Op.MULTIPLY, Op.SQR, Op.POW,
         Op.SEPARATOR, Op.LEFTP, Op.RIGHTP, Op.NEGATE, Op.ABS, Op.SIGN,
-        Op.SUM, Op.MAX, Op.MIN, Op.SELECT, Op.TRUE, Op.FALSE, Op.REPEAT, Op.UNTIL
+        Op.SUM, Op.MAX, Op.MIN, Op.SELECT, Op.TRUE, Op.FALSE, Op.REPEAT, Op.UNTIL,
+        Op.IF, Op.ELSEIF, Op.ELSE,Op.ENDIF, Op.BREAK
     ) + variables
 
     fun clear() {

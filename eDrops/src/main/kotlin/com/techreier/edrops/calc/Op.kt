@@ -90,6 +90,11 @@ enum class Op(
     S("s", 0, 1),
     REPEAT("repeat",0,1, PRIOR_BOOLEAN),
     UNTIL("until", 1,1, PRIOR_BOOLEAN),
+    IF("if", 1,1, PRIOR_BOOLEAN),
+    ELSEIF("elseif", 1,1, PRIOR_BOOLEAN),
+    ELSE("else", 0,1, PRIOR_BOOLEAN),
+    ENDIF("endif", 0,1, PRIOR_BOOLEAN),
+    BREAK("break",0,1, PRIOR_BOOLEAN),
     PRINT("print", -1, 1, PRIOR_BOOLEAN),
     DECIMALS("decimals",1,1, PRIOR_BOOLEAN),
     RES("res", 0, 1),
@@ -117,11 +122,11 @@ enum class Op(
         val parenthesis = setOf(LEFTP, RIGHTP)
         val variables = setOf(G, T,  DT, X, DX, Y, DY, Z, U, V, W, M, F, K, P, Q, S, RES, RADIANS)
         val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE, UNTIL, REPEAT, PRINT) //not unique list
-        val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT) // Functions without arguments is considered as a quasi-constant
-        val controls = setOf(REPEAT, PRINT,  UNTIL, DECIMALS)
+        val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT, ENDIF, ELSE, BREAK) // Functions without arguments is considered as a quasi-constant
+        val controls = setOf(REPEAT, PRINT,  UNTIL, IF, ELSE, ELSEIF, ENDIF, BREAK, DECIMALS)
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,
-            POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT, UNTIL, PRINT, DECIMALS
+            POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT, UNTIL, IF, ELSEIF, PRINT, DECIMALS
         ) + unaryOperators
         const val DEFAULT_LEVEL = 2
 

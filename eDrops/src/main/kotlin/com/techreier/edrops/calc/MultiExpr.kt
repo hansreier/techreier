@@ -13,15 +13,17 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
     val multiExpr = maskComments(multiExpr).sanitize()
     val exprList = mutableListOf<Expr<T>>()
+    var boolJump = IntArray(0)
+    var skipJump = IntArray(0)
 
     fun parse() {
+
         splitMultiExpr(multiExpr).forEach { (assignment, globalAssignmentOffset) ->
             val trimmed = assignment.trim()
             Trace.info(Scope.PARSE, "Multiexpr: $assignment")
             if (trimmed.isEmpty()) return@forEach
             if (trimmed.startsWith(COMMENT_PREFIX)) return@forEach
 
-          //  val eqIndex = assignment.indexOf('=')
             val eqIndex = findAssignIndex(assignment)
             val exprText = assignment.substring(eqIndex + 1)
             val exprTextOffset = globalAssignmentOffset + eqIndex + 1
@@ -56,28 +58,174 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                     expr.target = Op.RES
                     exprList.add(expr)
                 }
-
             } catch (e: ParseException) {
                 e.parseError.position += exprTextOffset
                 throw e
             }
         }
+        parseStatements()
+    }
+
+    fun parseStatements() {
+        boolJump = IntArray(exprList.size) { -1 }
+        skipJump = IntArray(exprList.size) { -1 }
+
+        val ifStack = ArrayDeque<IfState>()
+        val repeatStack = ArrayDeque<Pair<Int, Int>>() // (index, pos)
+        var assignmentPos = 0
+
+        for (i in exprList.indices) {
+            val lastOperatorToken = exprList[i].tokens.lastOrNull { it is OperatorToken } as? OperatorToken
+            val pos = lastOperatorToken?.position ?: 0
+            val op = lastOperatorToken?.operator ?: Op.DUMMY
+
+            when (op) {
+                Op.REPEAT -> {
+                    repeatStack.addLast(i to pos)
+                }
+
+                Op.UNTIL -> {
+                    val (repeatIndex, _) = repeatStack.removeLastOrNull()
+                        ?: throw ParseException("Until without repeat", ParseError(NO_REPEAT, pos, op.abbrev))
+                    boolJump[i] = repeatIndex
+                }
+
+                Op.IF -> {
+                    ifStack.addLast(IfState(condIndex = i, ifPos = pos))
+                }
+
+                Op.ELSEIF -> {
+                    val state = ifStack.lastOrNull()
+                        ?: throw ParseException("ElseIf without if", ParseError(ELSEIF_WITHOUT_IF, pos, op.abbrev))
+                    if (state.hasElse) {
+                        throw ParseException("ElseIf after else", ParseError(ELSEIF_AFTER_ELSE, pos, op.abbrev))
+                    }
+                    boolJump[state.condIndex] = i
+                    state.condIndex = i
+                    state.exitIndices.add(i)
+                }
+
+                Op.ELSE -> {
+                    val state = ifStack.lastOrNull()
+                        ?: throw ParseException("Else without if", ParseError(NO_IF, pos, op.abbrev))
+                    if (state.hasElse) {
+                        throw ParseException("Duplicate else", ParseError(DUPLICATE_ELSE, pos, op.abbrev))
+                    }
+                    boolJump[state.condIndex] = i + 1
+                    state.hasElse = true
+                    state.exitIndices.add(i)
+                }
+
+                Op.ENDIF -> {
+                    val state = ifStack.removeLastOrNull()
+                        ?: throw ParseException("Endif without if", ParseError(NO_IF, pos, op.abbrev))
+                    if (!state.hasElse) {
+                        boolJump[state.condIndex] = i + 1
+                    }
+                    for (exitIdx in state.exitIndices) {
+                        skipJump[exitIdx] = i + 1
+                    }
+                }
+
+                else -> {} // Skip handling all other statements
+            }
+            assignmentPos += findAssignIndex(exprList[i].expr) + 1
+        }
+
+        if (repeatStack.isNotEmpty()) {
+            val (_, repeatPos) = repeatStack.last()
+            throw ParseException("Missing until", ParseError(MISSING_UNTIL, repeatPos, Op.REPEAT.abbrev))
+        }
+        if (ifStack.isNotEmpty()) {
+            val ifPos = ifStack.last().ifPos
+            throw ParseException("If without endif", ParseError(MISSING_ENDIF, ifPos, Op.IF.abbrev))
+        }
     }
 
     fun calculate() {
+        Trace.info(Scope.CALC, "calculating multi expressions")
+
+        var i = 0
+        var count = 0
+        var cameFromFalseJump = false
+
+        while (i < exprList.size) {
+            val expr = exprList[i]
+            Op.RES.prior = DEFAULT_LEVEL
+
+            Trace.debug(Scope.CALC, "Expression: ${expr.expr}")
+            val operator = expr.calculate()
+
+            if (operator == Op.ELSE || (operator == Op.ELSEIF && !cameFromFalseJump)) {
+                i = skipJump[i]
+                cameFromFalseJump = false
+            } else {
+                cameFromFalseJump = false
+
+                when (operator) {
+                    Op.IF, Op.ELSEIF -> {
+                        val cond = expr.bool(expr.result())
+                        if (cond) {
+                            i++
+                        } else {
+                            i = boolJump[i]
+                            cameFromFalseJump = true
+                        }
+                    }
+
+                    Op.ENDIF -> {
+                        i++
+                    }
+
+                    Op.REPEAT -> {
+                        count = 0
+                        i++
+                    }
+
+                    Op.UNTIL -> {
+                        count++
+                        if (count > MAX_CALC_ITERATIONS) {
+                            throw CalcException(
+                                MAX_ITERATIONS_EXCEEDED,
+                                MAX_CALC_ITERATIONS.toString(),
+                                "Too many iterations"
+                            )
+                        }
+                        val stop = expr.bool(expr.result())
+                        i = if (stop) i + 1 else boolJump[i] + 1
+                    }
+
+                    else -> {
+                        i++
+                        val target = expr.target
+                        expr.setType(operator, target)
+                        try {
+                            val result = expr.result()
+                            Trace.info(Scope.CALC, "Result=$result")
+                            expr[target] = expr.value(result)
+                        } catch (_: ClassCastException) {
+                            throw CalcException(INVALID_RESULT, expr.expr, "Invalid result")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun calculateOld() {
         Trace.info(Scope.CALC, "calculating multi expressions")
         var i = 0
         var from = 0
         var count = 0
         var repeat = false
-        while (i < exprList.size ) {
+        while (i < exprList.size) {
             val expr = exprList[i]
             Op.RES.prior = DEFAULT_LEVEL
             Trace.debug(Scope.CALC, "Expression: ${expr.expr}")
             val operator = expr.calculate()
             if (operator == Op.REPEAT) {
                 if (repeat) {
-                    throw CalcException( CONSECUTIVE_REPEAT, Op.REPEAT.abbrev,"Consequtive repeat")
+                    throw CalcException(CONSECUTIVE_REPEAT, Op.REPEAT.abbrev, "Consequtive repeat")
                 }
                 repeat = true
                 Trace.debug("Repeat from index=$i")
@@ -86,12 +234,12 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             }
             if (operator == Op.UNTIL) {
                 if (!repeat) {
-                    throw CalcException( NO_REPEAT, Op.UNTIL.abbrev,"Until without repeat")
+                    throw CalcException(NO_REPEAT, Op.UNTIL.abbrev, "Until without repeat")
                 }
 
                 count++
                 Trace.debug("Inside repeat loop count=$count")
-                if (count  > MAX_CALC_ITERATIONS) {
+                if (count > MAX_CALC_ITERATIONS) {
                     throw CalcException(MAX_ITERATIONS_EXCEEDED, MAX_CALC_ITERATIONS.toString(), "Too many iterations")
                 }
 
@@ -137,4 +285,12 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
         }
         return -1
     }
+
+    private class IfState(
+        var condIndex: Int,
+        val ifPos: Int,
+        var hasElse: Boolean = false,
+        val exitIndices: MutableList<Int> = mutableListOf()
+    )
+
 }

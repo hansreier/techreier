@@ -36,6 +36,12 @@ const val CONSECUTIVE_UNARY = "ConsecutiveUnary"
 const val SEPARATOR_NOT_IN_FUNCTION = "SeparatorNotInFunction"
 const val EXPRESSION_DEPTH_EXCEEDED = "ExpressionDepthExceeded"
 const val MAX_TOKENS_EXCEEDED = "MaxTokensExceeded"
+const val DUPLICATE_ELSE ="DuplicateElse"
+const val NO_IF ="NoIf"
+const val ELSEIF_WITHOUT_IF = "ElseIfWithOutIf"
+const val ELSEIF_AFTER_ELSE="ElseIfAfterElse"
+const val MISSING_ENDIF="MissingEndIf"
+const val MISSING_UNTIL="MissingUntil"
 
 // Calculation errors
 const val CALCULATION_ERROR = "CalculationError"
