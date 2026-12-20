@@ -339,7 +339,7 @@ class CalcDouble : Calc<Double>() {
                 r.add(if (flag > 0.5) x else y)
             }
 
-            Op.UNTIL -> {
+            Op.IF, Op.ELSEIF, Op.UNTIL -> {
                 x = arg.nextDouble()
                 r.add(if (x > 0.5) TRUE else FALSE)
             }

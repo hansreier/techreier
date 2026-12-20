@@ -28,29 +28,30 @@ object FuncSolverBisection : IExpression {
     """.trimIndent()
 
     val EXPR = """
-        decimals(6);
-        xmin = 1;
-        xmax = 2;
-        x = xmin;
-        ymin = 0;
-        first = true;
-        print("x";"y");
+    decimals(6);
+    xmin = 1;
+    xmax = 2;
+    x = xmin;
+    ymin = 0;
+    first = true;
+    print("x"; "y");
 
-        repeat;
-            y = x^2 - 2;      // y = f(x) = 0
-            print(x; y);
+    repeat;
+        y = x^2 - 2;      // y = f(x) = 0
+        print(x; y);
 
-            left  = !first && (ymin * y < 0);
-            right = !first && (ymin * y >= 0);
-
-            xmax = select(left; x; xmax);
-            xmin = select(right; x; xmin);
-            ymin = select(first || right; y; ymin);
-
+        if (first);
+            ymin = y;
             first = false;
+        elseif (ymin * y < 0);
+            xmax = x;
+        else;
+            xmin = x;
+            ymin = y;
+        endif;
 
-            x = (xmin + xmax) / 2; 
-        until(abs(xmax - xmin) < 1e-6);
+        x = (xmin + xmax) / 2;
+    until (abs(y) < 0.000001);
 """.trimIndent()
 
     override fun no() = Expression(timestamp, SEGMENT, POS, SUBJECT_NO, ABOUT_NB, EXPR, NB)

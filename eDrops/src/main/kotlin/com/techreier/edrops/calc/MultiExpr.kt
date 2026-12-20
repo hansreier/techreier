@@ -15,6 +15,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
     val exprList = mutableListOf<Expr<T>>()
     var boolJump = IntArray(0)
     var skipJump = IntArray(0)
+    var exprTextOffsets = mutableListOf<Int>()
 
     fun parse() {
 
@@ -27,6 +28,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             val eqIndex = findAssignIndex(assignment)
             val exprText = assignment.substring(eqIndex + 1)
             val exprTextOffset = globalAssignmentOffset + eqIndex + 1
+            exprTextOffsets.add(exprTextOffset)
 
             try {
                 if (eqIndex != -1) {
@@ -72,11 +74,10 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
         val ifStack = ArrayDeque<IfState>()
         val repeatStack = ArrayDeque<Pair<Int, Int>>() // (index, pos)
-        var assignmentPos = 0
 
         for (i in exprList.indices) {
             val lastOperatorToken = exprList[i].tokens.lastOrNull { it is OperatorToken } as? OperatorToken
-            val pos = lastOperatorToken?.position ?: 0
+            val pos = (lastOperatorToken?.position ?: 0) + exprTextOffsets[i]
             val op = lastOperatorToken?.operator ?: Op.DUMMY
 
             when (op) {
@@ -86,7 +87,8 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
                 Op.UNTIL -> {
                     val (repeatIndex, _) = repeatStack.removeLastOrNull()
-                        ?: throw ParseException("Until without repeat", ParseError(NO_REPEAT, pos, op.abbrev))
+                        ?: throw ParseException("Until without repeat", ParseError(NO_REPEAT,
+                            pos, op.abbrev))
                     boolJump[i] = repeatIndex
                 }
 
@@ -129,7 +131,6 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
                 else -> {} // Skip handling all other statements
             }
-            assignmentPos += findAssignIndex(exprList[i].expr) + 1
         }
 
         if (repeatStack.isNotEmpty()) {
