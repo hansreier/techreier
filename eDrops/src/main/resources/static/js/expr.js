@@ -18,4 +18,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     observer.observe(formulaBox);
+
+    formulaBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) {
+            e.preventDefault();
+            const indent = '  ';
+            const start = formulaBox.selectionStart;
+            const end = formulaBox.selectionEnd;
+            formulaBox.value =
+                formulaBox.value.substring(0, start) +
+                indent +
+                formulaBox.value.substring(end);
+            formulaBox.selectionStart = formulaBox.selectionEnd = start + indent.length;
+        }
+    });
 });
