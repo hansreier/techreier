@@ -324,7 +324,7 @@ class CalcDouble : Calc<Double>() {
             }
 
             Op.FALSE -> {
-                throw CalcException(NO_RESULT,Op.FALSE.abbrev)
+                r.add(FALSE)
             }
 
             Op.NOT -> {
