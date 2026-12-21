@@ -88,11 +88,11 @@ class CalcController(
             logger.warn("parse error: ${"error.parse." +err.key} operator=${err}")
             val args = arrayOf(err.oper)
             bindingResult.reject("error.parse." + err.key, args, "parse error")
-            val errorIndicator = errorIndicator(input.sanitize(), e.parseError)
-            model.addAttribute("errorText", errorIndicator)
+            model.addAttribute("errorText",  errorIndicator(input, e.parseError))
         } catch (e: CalcException) {
             val args = arrayOf(e.oper)
             bindingResult.reject("error.calc." + e.key, args, "calculation error")
+            model.addAttribute("errorText", e.errorIndicator)
         }
         if (bindingResult.hasErrors() ) {
             info("calc input error")

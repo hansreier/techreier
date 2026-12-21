@@ -22,5 +22,5 @@ class ParseException(msg: String, val parseError: ParseError) : Exception("$msg 
 
 class VariableException(msg: String, val variable: String) : Exception(msg)
 
-class CalcException(val key: String, val oper: String, val detailMessage: String? = null) :
+class CalcException(val key: String, val oper: String, val detailMessage: String? = null, var errorIndicator: String? = null) :
     Exception("$key for $oper ${detailMessage?.let {": $it"} ?: "" }")

@@ -79,6 +79,12 @@ fun errorIndicator(expr: String, parseError: ParseError?): String? {
     return if (result.count { it == '"' } % 2 != 0) "$result\"" else result
 }
 
+// Return error indicator of an expression, given a calcException (shortened statement)
+fun errorIndicator(expr: String): String {
+    return if (expr.length > 80) expr.take(80) + "..." else expr
+}
+
+// Used for tests and debug
 fun errorText(expr: String, parseError: ParseError?): String? {
     parseError ?: return null
     return "${parseError.key}: ${errorIndicator(expr, parseError)}"

@@ -1,6 +1,7 @@
 package com.techreier.edrops.calc
 
 import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
+import com.techreier.edrops.calc.utils.errorIndicator
 import com.techreier.edrops.calc.utils.maskComments
 import com.techreier.edrops.calc.utils.sanitize
 import com.techreier.edrops.calc.utils.splitMultiExpr
@@ -169,64 +170,67 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             Op.RES.prior = DEFAULT_LEVEL
 
             Trace.debug(Scope.CALC, "Expression: ${expr.expr}")
-            val operator = expr.calculate()
+            try {
+                val operator = expr.calculate()
 
-            if (operator == Op.ELSE || (operator == Op.ELSEIF && !cameFromFalseJump)) {
-                i = skipJump[i]
-                cameFromFalseJump = false
-            } else {
-                cameFromFalseJump = false
+                if (operator == Op.ELSE || (operator == Op.ELSEIF && !cameFromFalseJump)) {
+                    i = skipJump[i]
+                    cameFromFalseJump = false
+                } else {
+                    cameFromFalseJump = false
 
-                when (operator) {
-                    Op.IF, Op.ELSEIF -> {
-                        val cond = expr.bool(expr.result())
-                        if (cond) {
+                    when (operator) {
+                        Op.IF, Op.ELSEIF -> {
+                            val cond = expr.bool(expr.result())
+                            if (cond) {
+                                i++
+                            } else {
+                                i = boolJump[i]
+                                cameFromFalseJump = true
+                            }
+                        }
+
+                        Op.ENDIF -> {
                             i++
-                        } else {
-                            i = boolJump[i]
-                            cameFromFalseJump = true
                         }
-                    }
 
-                    Op.ENDIF -> {
-                        i++
-                    }
-
-                    Op.REPEAT -> {
-                        count = 0
-                        i++
-                    }
-
-                    Op.BREAK -> {
-                        i = skipJump[i]
-                    }
-
-                    Op.UNTIL -> {
-                        count++
-                        if (count > MAX_CALC_ITERATIONS) {
-                            throw CalcException(
-                                MAX_ITERATIONS_EXCEEDED,
-                                MAX_CALC_ITERATIONS.toString(),
-                                "Too many iterations"
-                            )
+                        Op.REPEAT -> {
+                            count = 0
+                            i++
                         }
-                        val stop = expr.bool(expr.result())
-                        i = if (stop) i + 1 else boolJump[i] + 1
-                    }
 
-                    else -> {
-                        i++
-                        val target = expr.target
-                        expr.setType(operator, target)
-                        try {
+                        Op.BREAK -> {
+                            i = skipJump[i]
+                        }
+
+                        Op.UNTIL -> {
+                            count++
+                            if (count > MAX_CALC_ITERATIONS) {
+                                throw CalcException(
+                                    MAX_ITERATIONS_EXCEEDED,
+                                    MAX_CALC_ITERATIONS.toString(),
+                                    "Too many iterations"
+                                )
+                            }
+                            val stop = expr.bool(expr.result())
+                            i = if (stop) i + 1 else boolJump[i] + 1
+                        }
+
+                        else -> {
+                            i++
+                            val target = expr.target
+                            expr.setType(operator, target)
                             val result = expr.result()
                             Trace.info(Scope.CALC, "Result=$result")
                             expr[target] = expr.value(result)
-                        } catch (_: ClassCastException) {
-                            throw CalcException(INVALID_RESULT, expr.expr, "Invalid result")
                         }
                     }
                 }
+            } catch (e: CalcException) {
+                e.errorIndicator = errorIndicator(expr.expr)
+                throw e
+            } catch (_: ClassCastException) {
+                throw CalcException(INVALID_RESULT, expr.expr, "Invalid result", errorIndicator(expr.expr))
             }
         }
     }
