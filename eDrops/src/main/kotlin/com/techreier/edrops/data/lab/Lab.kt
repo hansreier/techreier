@@ -5,6 +5,7 @@ object Lab {
         Scratchpad.no(), Scratchpad.en(),
         QuadraticEquation.no(), QuadraticEquation.en(),
         FuncSolverBisection.no(), FuncSolverBisection.en(),
+        FuncSolverSecant.no(), FuncSolverSecant.en(),
         CarStopDistance.no(), CarStopDistance.en(),
     )
 }
