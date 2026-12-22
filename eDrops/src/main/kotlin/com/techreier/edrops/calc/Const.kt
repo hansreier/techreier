@@ -12,7 +12,8 @@ const val COMMENT_PREFIX = "//"
 const val MAX_CALC_ITERATIONS = 1000
 
 // Parsing errors
-const val ILLEGAL_VARIABLES = "IllegalVariables"
+const val ILLEGAL_VARIABLE = "IllegalVariable"
+const val ILLEGAL_VARIABLE_NAME = "IllegalVariableName"
 const val MISSING_OPERATOR = "MissingOperator"
 const val UNPARSEABLE = "Unparseable"
 const val UNCLOSED_TEXT = "UnclosedText"

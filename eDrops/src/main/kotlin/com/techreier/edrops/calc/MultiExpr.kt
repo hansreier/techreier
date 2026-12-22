@@ -2,6 +2,7 @@ package com.techreier.edrops.calc
 
 import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.utils.errorIndicator
+import com.techreier.edrops.calc.utils.isValidVarName
 import com.techreier.edrops.calc.utils.maskComments
 import com.techreier.edrops.calc.utils.sanitize
 import com.techreier.edrops.calc.utils.splitMultiExpr
@@ -35,6 +36,10 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 if (eqIndex != -1) {
                     val rawVarPart = assignment.substring(0, eqIndex)
                     val variableName = rawVarPart.trim().lowercase()
+                    if (!variableName.isValidVarName()) {
+                            throw ParseException("Illegal variable name",
+                                ParseError(ILLEGAL_VARIABLE_NAME, -1, variableName))
+                        }
                     val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
                         ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
 
@@ -47,7 +52,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         if (existingOp.isVariable()) {
                             existingOp
                         } else {
-                            throw ParseException("Variable exists", ParseError(ILLEGAL_VARIABLES, -1, variableName))
+                            throw ParseException("Variable exists", ParseError(ILLEGAL_VARIABLE, -1, variableName))
                         }
                     }
 

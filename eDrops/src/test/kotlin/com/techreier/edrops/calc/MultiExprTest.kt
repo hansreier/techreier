@@ -160,7 +160,7 @@ class MultiExprTest {
         }
         val errorIndicator = errorIndicator(input.sanitize(), e.parseError)
         Trace.info(errorIndicator)
-        assertEquals(ILLEGAL_VARIABLES, e.parseError.key)
+        assertEquals(ILLEGAL_VARIABLE, e.parseError.key)
     }
 
     @Test
