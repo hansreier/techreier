@@ -73,8 +73,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
         boolJump = IntArray(exprList.size) { -1 }
         skipJump = IntArray(exprList.size) { -1 }
 
-        val ifStack = ArrayDeque<IfState>()
-        val repeatStack = ArrayDeque<RepeatState>()
+        val stack = ArrayDeque<Any>()
 
         for (i in exprList.indices) {
             val lastOperatorToken = exprList[i].tokens.lastOrNull { it is OperatorToken } as? OperatorToken
@@ -83,21 +82,22 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
             when (op) {
                 Op.REPEAT -> {
-                    repeatStack.addLast(RepeatState(repeatIndex = i, repeatPos = pos))
+                    stack.addLast(RepeatState(repeatIndex = i, repeatPos = pos))
                 }
 
                 Op.BREAK -> {
-                    val state = repeatStack.lastOrNull()
+                    val state = stack.lastOrNull { it is RepeatState } as? RepeatState
                         ?: throw ParseException("Break without repeat", ParseError(NO_REPEAT, pos, op.abbrev))
                     state.breakIndices.add(i)
                 }
 
                 Op.UNTIL -> {
-                    val state = repeatStack.removeLastOrNull()
-                        ?: throw ParseException("Until without repeat", ParseError(NO_REPEAT, pos, op.abbrev))
-                    if (ifStack.isNotEmpty() && (ifStack.last().condIndex > state.repeatIndex)) {
-                        throw ParseException(MISSING_ENDIF, ParseError(MISSING_ENDIF, pos, op.abbrev))
-                    }
+                    val state = stack.lastOrNull() as? RepeatState
+                        ?: throw ParseException(
+                            if (stack.isNotEmpty()) "Missing endif" else "Until without repeat",
+                            ParseError(if (stack.isNotEmpty()) MISSING_ENDIF else NO_REPEAT, pos, op.abbrev)
+                        )
+                    stack.removeLast()
                     boolJump[i] = state.repeatIndex
                     for (breakIdx in state.breakIndices) {
                         skipJump[breakIdx] = i + 1
@@ -105,12 +105,15 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 }
 
                 Op.IF -> {
-                    ifStack.addLast(IfState(condIndex = i, ifPos = pos))
+                    stack.addLast(IfState(condIndex = i, ifPos = pos))
                 }
 
                 Op.ELSEIF -> {
-                    val state = ifStack.lastOrNull()
-                        ?: throw ParseException("ElseIf without if", ParseError(ELSEIF_WITHOUT_IF, pos, op.abbrev))
+                    val state = stack.lastOrNull() as? IfState
+                        ?: throw ParseException(
+                            if (stack.isNotEmpty()) "Missing until" else "ElseIf without if",
+                            ParseError(if (stack.isNotEmpty()) MISSING_UNTIL else ELSEIF_WITHOUT_IF, pos, op.abbrev)
+                        )
                     if (state.hasElse) {
                         throw ParseException("ElseIf after else", ParseError(ELSEIF_AFTER_ELSE, pos, op.abbrev))
                     }
@@ -120,8 +123,11 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 }
 
                 Op.ELSE -> {
-                    val state = ifStack.lastOrNull()
-                        ?: throw ParseException("Else without if", ParseError(NO_IF, pos, op.abbrev))
+                    val state = stack.lastOrNull() as? IfState
+                        ?: throw ParseException(
+                            if (stack.isNotEmpty()) "Missing until" else "Else without if",
+                            ParseError(if (stack.isNotEmpty()) MISSING_UNTIL else NO_IF, pos, op.abbrev)
+                        )
                     if (state.hasElse) {
                         throw ParseException("Duplicate else", ParseError(DUPLICATE_ELSE, pos, op.abbrev))
                     }
@@ -131,11 +137,12 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 }
 
                 Op.ENDIF -> {
-                    val state = ifStack.removeLastOrNull()
-                        ?: throw ParseException("Endif without if", ParseError(NO_IF, pos, op.abbrev))
-                    if (repeatStack.isNotEmpty() && repeatStack.last().repeatIndex > state.condIndex) {
-                        throw ParseException("Missing until", ParseError(MISSING_UNTIL, pos, op.abbrev))
-                    }
+                    val state = stack.lastOrNull() as? IfState
+                        ?: throw ParseException(
+                            if (stack.isNotEmpty()) "Missing until" else "Endif without if",
+                            ParseError(if (stack.isNotEmpty()) MISSING_UNTIL else NO_IF, pos, op.abbrev)
+                        )
+                    stack.removeLast()
                     if (!state.hasElse) {
                         boolJump[state.condIndex] = i + 1
                     }
@@ -148,13 +155,11 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             }
         }
 
-        if (repeatStack.isNotEmpty()) {
-            val repeatPos = repeatStack.last().repeatPos
-            throw ParseException("Missing until", ParseError(MISSING_UNTIL, repeatPos, Op.REPEAT.abbrev))
-        }
-        if (ifStack.isNotEmpty()) {
-            val ifPos = ifStack.last().ifPos
-            throw ParseException("If without endif", ParseError(MISSING_ENDIF, ifPos, Op.IF.abbrev))
+        if (stack.isNotEmpty()) {
+            when (val top = stack.last()) {
+                is RepeatState -> throw ParseException("Missing until", ParseError(MISSING_UNTIL, top.repeatPos, Op.REPEAT.abbrev))
+                is IfState -> throw ParseException("If without endif", ParseError(MISSING_ENDIF, top.ifPos, Op.IF.abbrev))
+            }
         }
     }
 
