@@ -412,6 +412,14 @@ class CalcDouble : Calc<Double>() {
                 r.add(variable)
             }
 
+            /* ReierAsk Start of implementing custom funcions.
+            is CustomFunction -> {
+                val func = customFunctions[operator]
+                    ?: throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
+                val args = List(noArgs) { arg.nextDouble() }.reversed() // pass på rekkefølgen fra stacken
+                r.add(evalFunction(func, args))
+            }*/
+
             else -> {
                 val errorText = "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}"
                 err("Implementation of ${operator.abbrev} forgotten for ${type.simpleName}")
@@ -440,6 +448,5 @@ class CalcDouble : Calc<Double>() {
             is Number -> a.toDouble()
             else -> throw ClassCastException()
     }
-
 }
 

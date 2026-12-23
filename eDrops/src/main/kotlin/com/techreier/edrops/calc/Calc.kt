@@ -13,6 +13,7 @@ import kotlin.reflect.KClass
 abstract class Calc<T: Any> {
     abstract val type: KClass<T>
     abstract val vars: MutableMap<OpI, T>
+    val customFunctions: MutableMap<OpI, CustomFunction> = mutableMapOf() //TODO ReierAsk custom functions
     val printRows = mutableListOf<PrintRow>()
     var customVariables: Set<OpI> = emptySet()
     val stack = ArrayDeque<Any>()

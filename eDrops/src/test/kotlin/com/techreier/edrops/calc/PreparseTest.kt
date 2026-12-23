@@ -5,6 +5,8 @@ import com.techreier.edrops.util.Trace.level
 import com.techreier.edrops.util.TraceLevel
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class PreparseTest : TestBase() {
 
@@ -28,16 +30,15 @@ class PreparseTest : TestBase() {
         assertPreparse(tokens(), calc, input)
     }
 
-    @Test
-    fun expressionNotFoundTest() {
-        val input = "Bullshit"
-        assertPreparseFails(UNPARSEABLE, calc, input)
-    }
-
-    @Test
-    fun longExpressionNotFoundTest() {
-        val input = "sin dette er forferdelig mange argumenter til en sinus funksjon å være, alt for mange argumenter" +
-                "er det, bare tull faktisk"
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "Bullshit",
+            "sin dette er forferdelig mange argumenter til en sinus funksjon å være, alt for mange argumenterer det, bare tull faktisk",
+            "(( ( (x ^ 2) + (y ^ 2) ) / ( (ugg - y) ^ 2 + 1 ) ) * ( (z) - (1) ) ) + ( ( (2.5) * x ) / ( y ) )"
+        ]
+    )
+    fun unparseableFailsTest(input: String) {
         assertPreparseFails(UNPARSEABLE, calc, input)
     }
 
@@ -48,12 +49,6 @@ class PreparseTest : TestBase() {
             tokens(Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.X, Op.POW, 2.0, Op.RIGHTP, Op.ADD, Op.LEFTP),
             calc, input, 10
         )
-    }
-
-    @Test
-    fun longExpressionFailsTest() {
-        val input = "(( ( (x ^ 2) + (y ^ 2) ) / ( (ugg - y) ^ 2 + 1 ) ) * ( (z) - (1) ) ) + ( ( (2.5) * x ) / ( y ) )"
-        assertPreparseFails(UNPARSEABLE, calc, input)
     }
 
     @Test
@@ -79,12 +74,6 @@ class PreparseTest : TestBase() {
         val input = "hyp((x;y))"
         assertPreparse(tokens(Op.HYP, Op.LEFTP, Op.LEFTP, Op.X, Op.SEPARATOR,
             Op.Y, Op.RIGHTP, Op.RIGHTP), calc, input)
-    }
-
-    @Test
-    fun compressedSubtractTest() {
-        val input = "5-3"
-        assertPreparseFails(MISSING_OPERATOR, calc, input)
     }
 
     @Test
@@ -131,15 +120,9 @@ class PreparseTest : TestBase() {
         assertPreparse(tokens(2, Op.MULTIPLY, Op.LEFTP, -2, Op.RIGHTP), calc,   input)
     }
 
-    @Test
-    fun minusTest() {
-        val input = "5 - -3"
-        assertPreparse(tokens(5.0, Op.SUBTRACT, -3.0), calc, input)
-    }
-
-    @Test
-    fun doubleOperatorFailsTest() {
-        val input = "3 *  / 5"
+    @ParameterizedTest
+    @ValueSource(strings = ["3 *  / 5", "4-^3 +3"])
+    fun missingOperandFailsTest(input: String) {
         assertPreparseFails(MISSING_OPERAND, calc, input)
     }
 
@@ -153,12 +136,6 @@ class PreparseTest : TestBase() {
     fun varVarOKTest() {
         val input = "x y"
         assertPreparse(tokens(Op.X, Op.MULTIPLY, Op.Y), calc, input)
-    }
-
-    @Test
-    fun varNumberFailsTest() {
-        val input = "x 3"
-        assertPreparseFails(MISSING_OPERATOR, calc, input)
     }
 
     @Test
@@ -180,12 +157,6 @@ class PreparseTest : TestBase() {
     }
 
     @Test
-    fun emptyParenthesisFailsTest() {
-        val input = "3()"
-        assertPreparseFails(EMPTY_PARENTHESIS, calc, input)
-    }
-
-    @Test
     fun followingParenthesisOKTest() {
         val input = "(x + 5)(x - 3)"
         assertPreparse(
@@ -200,12 +171,6 @@ class PreparseTest : TestBase() {
     fun justFunctionTest() { // Will be checked later when parsing
         val input = "sin"
         assertPreparse(tokens(Op.SIN), calc, input)
-    }
-
-    @Test
-    fun justFunctionEmptyArgumentsTest() { // Will be checked later when parsing
-        val input = "sin()"
-        assertPreparseFails(EMPTY_PARENTHESIS, calc, input)
     }
 
     @Test
@@ -244,39 +209,28 @@ class PreparseTest : TestBase() {
         assertPreparse(tokens(3, Op.SUBTRACT, Op.LEFTP, -2, Op.RIGHTP), calc, input)
     }
 
-    @Test
-    fun strangeNumberFailsTest() {
-        val input = "3 * 3..2"
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "5-3",
+            "x 3",
+            "3 * 3..2",
+            "hyp(3 4)"
+        ]
+    )
+    fun missingOperatorFailsTest(input: String) {
         assertPreparseFails(MISSING_OPERATOR, calc, input)
     }
 
-    @Test
-    fun strangeExponentFailsTest() {
-        val input = "4-^3 +3"
-        assertPreparseFails(MISSING_OPERAND, calc, input)
-    }
-
-    @Test
-    fun misplacedOperatorTest() {
-        val input = "+3"
+    @ParameterizedTest
+    @ValueSource(strings = ["+3", "3+"])
+    fun misplacedOperatorFailsTest(input: String) {
         assertPreparseFails(MISPLACED_OPERATOR, calc, input)
     }
 
-    @Test
-    fun misplacedOperator2Test() {
-        val input = "3+"
-        assertPreparseFails(MISPLACED_OPERATOR, calc, input)
-    }
-
-    @Test
-    fun misplacedRightParenthesisTest() {
-        val input = ")+2"
-        assertPreparseFails(MISPLACED_PARENTHESIS, calc, input)
-    }
-
-    @Test
-    fun misplacedLeftParenthesisTest() {
-        val input = "3+("
+    @ParameterizedTest
+    @ValueSource(strings = [")+2", "3+("])
+    fun misplacedParenthesisFailsTest(input: String) {
         assertPreparseFails(MISPLACED_PARENTHESIS, calc, input)
     }
 
@@ -289,56 +243,31 @@ class PreparseTest : TestBase() {
         )
     }
 
-    @Test
-    fun lonelySeparatorFailsTest() {
-        val input = ";"
+    @ParameterizedTest
+    @ValueSource(strings = [";", "sin(33); cos(44)"])
+    fun separatorNotInFunctionFailsTest(input: String) {
         assertPreparseFails(SEPARATOR_NOT_IN_FUNCTION, calc, input)
     }
 
-    @Test
-    fun separatorNotInFunctionFailsTest() {
-        val input = "sin(33); cos(44)"
-        assertPreparseFails(SEPARATOR_NOT_IN_FUNCTION, calc, input)
-    }
 
-    @Test
-    fun separatorAfterLeftParenthesisFailsTest() {
-        val input = "sin(;33)"
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "sin(;33)",
+            "sin(33;)",
+            "hyp(3; ;4)",
+            "hyp(+;5)",
+            "hyp( ; -5)",
+            "sin( ; -5)"
+        ]
+    )
+    fun misplacedSeparatorFailsTest(input: String) {
         assertPreparseFails(MISPLACED_SEPARATOR, calc, input)
     }
 
-    @Test
-    fun separatorBeforeRightParenthesisFailsTest() {
-        val input = "sin(33;)"
-        assertPreparseFails(MISPLACED_SEPARATOR, calc, input)
-    }
 
     @Test
-    fun doubleSeparatorFailsTest() {
-        val input = "hyp(3; ;4)"
-        assertPreparseFails(MISPLACED_SEPARATOR, calc, input)
-    }
-
-    @Test
-    fun missingSeparatorTwoArgumentFuncFailsTest() {
-        val input = "hyp(3 4)"
-        assertPreparseFails(MISSING_OPERATOR, calc, input)
-    }
-
-    @Test
-    fun missingSeparatorTwoArgumentFun2FailsTest() {
-        val input = "hyp(3 4)"
-        assertPreparseFails(MISSING_OPERATOR, calc, input)
-    }
-
-    @Test
-    fun separatorAfterOperatorFailsTest() {
-        val input = "hyp(+;5)"
-        assertPreparseFails(MISPLACED_SEPARATOR, calc, input)
-    }
-
-    @Test
-    fun separatorBeforerOperatorFailsTest() {
+    fun separatorBeforeOperatorTest() {
         val input = "hyp(3;- 5)"
         assertPreparse(tokens(Op.HYP, Op.LEFTP,  3, Op.SEPARATOR, Op.NEGATE, 5, Op.RIGHTP), calc, input)
     }
@@ -347,18 +276,6 @@ class PreparseTest : TestBase() {
     fun separatorBeforeMinusTest() {
         val input = "hyp(x; -5)"
         assertPreparse(tokens(Op.HYP, Op.LEFTP, Op.X, Op.SEPARATOR, -5, Op.RIGHTP), calc, input)
-    }
-
-    @Test
-    fun separatorMissingArgumentTest() {
-        val input = "hyp( ; -5)"
-        assertPreparseFails(MISPLACED_SEPARATOR, calc, input)
-    }
-
-    @Test
-    fun extraSeparatorTest() {
-        val input = "sin( ; -5)"
-        assertPreparseFails(MISPLACED_SEPARATOR, calc, input)
     }
 
     @Test
@@ -382,6 +299,12 @@ class PreparseTest : TestBase() {
         val input = "until(x<3)"
         assertPreparse(tokens(Op.UNTIL, Op.LEFTP, Op.X, Op.LT, 3, Op.RIGHTP), calc, input)
 
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["3()", "sin()", "until()"])
+    fun emptyParenthesisFailsTest(input: String) {
+        assertPreparseFails(EMPTY_PARENTHESIS, calc, input)
     }
 
     @Test

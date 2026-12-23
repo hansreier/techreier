@@ -51,10 +51,10 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         calc.setType(op, variable)
     }
 
-    fun calculate():OpI {
+    fun calculate(clearStack: Boolean = true):OpI {
         var lastOperator: OpI = Op.DUMMY
         trace(Scope.CALC, "calculate")
-        calc.clear() //clear the stack
+        if (clearStack) calc.clear() //clear the stack
         for (t in tokens) {
             when (t) {
                 is NumberToken -> calc.enter(t.argument)

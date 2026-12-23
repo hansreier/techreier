@@ -4,6 +4,7 @@ import com.techreier.edrops.calc.*
 import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.util.Trace.debug
 import com.techreier.edrops.util.Scope
+import com.techreier.edrops.util.Trace
 
 fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
     var balance = 0
@@ -28,6 +29,7 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
         throw ParseException("Error parsing arguments", error)
     }
     val operatorText = (tokens[rangeIn.min] as OperatorToken).operator.abbrev
+    var noSeparators = 0
     debug(Scope.PARSE,"parse arguments for $operatorText range=${rangeIn} expr=${tokens.toExpr(rangeIn)}")
     do {
         when {
@@ -46,7 +48,12 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
                 if (balance == 0) max = i - 1
             }
 
-            tokens[i].isSeparator() -> {}
+            tokens[i].isSeparator() -> {
+                if (balance == 1) {
+                    Trace.info("Separator"); noSeparators++
+                }
+            }
+
             tokens[i].isFunction() -> {
                 push = false
             }
@@ -61,6 +68,11 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
 val range = if (parenthesis) Range(min, max) else Range(min, min) //Required for Negate function
 
     debug(Scope.PARSE,"arguments found for $operatorText range=${range} count=$arguments.size")
+
+    if ((function.noArgs >=0) && (noSeparators + 1) != function.noArgs ) {
+        val error = ParseError(WRONG_ARGUMENT_COUNT, tokens[range.min].position, operatorText)
+        throw ParseException("Error parsing arguments", error)
+    }
 
     if (balance != 0) {
         val error = ParseError(MISPLACED_PARENTHESIS, tokens[range.min].position, operatorText)
