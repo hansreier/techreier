@@ -18,6 +18,19 @@ class ExprUserFunctionTest {
         debug("")
     }
 
+    /*
+    @Test
+    fun customFunctionTest() {
+        calc[Op.X] = 3.0
+        calc.customFunctions.
+        calc.customFunctions.add(CustomFunction("f(x)", 1,1,"x^2", calc))
+        calc.customFunctions.add(CustomFunction("f(y)", 1,1,"sin(y)", calc))
+        calc.customFunctions[0].expr.parse()
+        calc.customFunctions[1].expr.parse()
+        calc.customFunctions[0].expr.calculate()
+        assertEquals(9.0,  calc.result() as Double, 1e-9)
+    }*/
+
     @Test
     fun nestedCustomFunctionSimulationTest() {
         val exprH = Expr(calc, "x + 1")

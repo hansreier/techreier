@@ -26,7 +26,7 @@
             <div class="input-row full-width">
                 <label th:for="calcInput" th:text="#{calcInput}"></label>
                 <textarea spellcheck="false" autocorrect=off autocapitalize="off" class="calcInput"
-                          id="calcInput" th:field="*{calcInput}"></textarea>
+                          id="calcInput" th:field="*{calcInput}" maxLength="5000"></textarea>
             </div>
         </div>
         <div th:if="${#fields.hasGlobalErrors()}">

@@ -241,7 +241,7 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
             } else if (text != null) {
                 lastOpType = OpType.TEXT
                 if (text.length > MAX_TEXT_VAR_SIZE) {
-                    parseError = ParseError(TOO_LONG_TEXT, i1)
+                    parseError = ParseError(TEXTARG_SIZE_EXCEEDED, i1)
                     return ParseResult(tokens, parseError)
                 }
                 tokens.add(TextToken(text, i1))

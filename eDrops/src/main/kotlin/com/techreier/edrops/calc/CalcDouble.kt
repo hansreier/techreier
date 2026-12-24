@@ -65,6 +65,9 @@ class CalcDouble : Calc<Double>() {
     override fun value(value: Any): Double = value as Double
 
     override operator fun set(op: OpI, value: Double) {
+        if (customVariables.size >= MAX_CUSTOM_VARIABLES) {
+            throw CalcException(TOO_MANY_VARIABLES, op.abbrev)
+        }
         vars[op] = when (op.varType) {
             VarType.NUMBER -> value
             VarType.BOOLEAN -> if (value > 0.5) 1.0 else 0.0
@@ -412,11 +415,11 @@ class CalcDouble : Calc<Double>() {
                 r.add(variable)
             }
 
-            /* ReierAsk Start of implementing custom funcions.
+            /* ReierAsk Start of implementing custom functions.
             is CustomFunction -> {
                 val func = customFunctions[operator]
                     ?: throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
-                val args = List(noArgs) { arg.nextDouble() }.reversed() // pass på rekkefølgen fra stacken
+                val args = List(noArgs) { arg.nextDouble() }.reversed()
                 r.add(evalFunction(func, args))
             }*/
 

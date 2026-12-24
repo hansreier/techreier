@@ -10,14 +10,18 @@ const val TRUE = 1.0
 const val FALSE = 0.0
 const val COMMENT_PREFIX = "//"
 const val MAX_CALC_ITERATIONS = 1000
+const val MAX_CUSTOM_VARIABLES = 50
+const val MAX_CALC_INPUT_SIZE = 50000
+// const val MAX_CUSTOM_FUNCTIONS = 20   TODO ReierAsk
 
 // Parsing errors
+const val TOO_MANY_VARIABLES ="TooMenyVariables"
 const val ILLEGAL_VARIABLE = "IllegalVariable"
 const val ILLEGAL_VARIABLE_NAME = "IllegalVariableName"
 const val MISSING_OPERATOR = "MissingOperator"
 const val UNPARSEABLE = "Unparseable"
 const val UNCLOSED_TEXT = "UnclosedText"
-const val TOO_LONG_TEXT = "TooLongText"
+const val TEXTARG_SIZE_EXCEEDED = "TextArgSizeExceeded"
 const val EMPTY_PARENTHESIS = "EmptyParenthesis"
 const val MISPLACED_PARENTHESIS = "MisplacedParenthesis"
 const val MISSING_PARENTHESIS = "MissingParenthesis"

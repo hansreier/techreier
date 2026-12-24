@@ -1,6 +1,7 @@
 package com.techreier.edrops.controllers
 
 import com.techreier.edrops.calc.CalcDouble
+import com.techreier.edrops.calc.MAX_CALC_INPUT_SIZE
 import com.techreier.edrops.calc.MultiExpr
 import com.techreier.edrops.calc.Op
 import com.techreier.edrops.calc.utils.*
@@ -70,29 +71,34 @@ class CalcController(
         logger.info("PostMapping ReierAsk")
         val decimalSeparator = DecimalFormatSymbols(LocaleContextHolder.getLocale()).decimalSeparator
         val input = calcForm.calcInput
-        if ((action == "select") || (reset != null)) {
-            redirectAttributes.addFlashAttribute("calcForm", calcForm)
-            redirectAttributes.addFlashAttribute("selected", true)
-            return "redirect:$CALC_DIR"
-        }
-        logger.info("calculate multiexpression")
         val calc = CalcDouble()
-        calc.decimalSeparator = decimalSeparator
-        try {
-            logger.info("Calculating multiexpression: $input")
-            val expr = MultiExpr(calc, input)
-            expr.parse()
-            expr.calculate()
-        } catch (e: ParseException) {
-            val err = e.parseError
-            logger.warn("parse error: ${"error.parse." +err.key} operator=${err}")
-            val args = arrayOf(err.oper)
-            bindingResult.reject("error.parse." + err.key, args, "parse error")
-            model.addAttribute("errorText",  errorIndicator(input, e.parseError))
-        } catch (e: CalcException) {
-            val args = arrayOf(e.oper)
-            bindingResult.reject("error.calc." + e.key, args, "calculation error")
-            model.addAttribute("errorText", e.errorIndicator)
+        if (input.length > MAX_CALC_INPUT_SIZE) {
+            val args = arrayOf(input.length.toString(), MAX_CALC_INPUT_SIZE.toString())
+            bindingResult.reject("error.parse.InputSizeExceeded", args, "input size Exceeded")
+        } else {
+            if ((action == "select") || (reset != null)) {
+                redirectAttributes.addFlashAttribute("calcForm", calcForm)
+                redirectAttributes.addFlashAttribute("selected", true)
+                return "redirect:$CALC_DIR"
+            }
+            logger.info("calculate multiexpression")
+            calc.decimalSeparator = decimalSeparator
+            try {
+                logger.info("Calculating multiexpression: $input")
+                val expr = MultiExpr(calc, input)
+                expr.parse()
+                expr.calculate()
+            } catch (e: ParseException) {
+                val err = e.parseError
+                logger.warn("parse error: ${"error.parse." + err.key} operator=${err}")
+                val args = arrayOf(err.oper)
+                bindingResult.reject("error.parse." + err.key, args, "parse error")
+                model.addAttribute("errorText", errorIndicator(input, e.parseError))
+            } catch (e: CalcException) {
+                val args = arrayOf(e.oper)
+                bindingResult.reject("error.calc." + e.key, args, "calculation error")
+                model.addAttribute("errorText", e.errorIndicator)
+            }
         }
         if (bindingResult.hasErrors() ) {
             info("calc input error")
@@ -106,8 +112,6 @@ class CalcController(
             return CALC
         }
         redirectAttributes.addFlashAttribute("calcForm", calcForm)
-
-
 
         //TODO ReierAsk change when VarType.INTEGER is used e.g. for graph types. Radians is temporarily removed
         val formattedVars = calc.vars.entries
@@ -161,6 +165,7 @@ class CalcController(
             val docText: String = markdown.toHtml(doc, CALC_DIR).html
             model.addAttribute("doc", doc)
             model.addAttribute("docText", docText)
+            model.addAttribute("maxCalcInputSize", MAX_CALC_INPUT_SIZE)
         }
         return docIndex
     }
