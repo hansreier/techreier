@@ -34,22 +34,39 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
             try {
                 if (eqIndex != -1) {
-                    val rawVarPart = assignment.substring(0, eqIndex)
-                    val variableName = rawVarPart.trim().lowercase()
-                    if (!variableName.isValidVarName()) {
-                            throw ParseException("Illegal variable name",
-                                ParseError(ILLEGAL_VARIABLE_NAME, -1, variableName))
-                        }
-                    val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
-                        ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                    val rawVarPart = assignment.substring(0, eqIndex).trim()
+                    val parenStart = rawVarPart.indexOf('(')
+                    val isFunction = parenStart != -1 && rawVarPart.endsWith(")")
+                    val variableName = (if (isFunction) rawVarPart.substring(0, parenStart).trim() else rawVarPart).lowercase()
 
-                    val targetOp = if (existingOp == null) {
-                        Trace.info(Scope.PARSE, "new variable: $variableName")
-                        val newOp = VarOp(variableName)
-                        calc.setUserVariable(newOp)
+                    if (!variableName.isValidVarName()) {  //TODO ReierAsk wrong error message for functions.
+                        throw ParseException(
+                            "Illegal variable name",
+                            ParseError(ILLEGAL_VARIABLE_NAME, -1, variableName)
+                        )
+                    }
+
+                    val targetOp = if (isFunction) {
+                        val existingFunc = calc.customFunctions.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                        if (existingFunc != null) {
+                            throw ParseException("Function exists", ParseError(ILLEGAL_VARIABLE, -1, variableName))
+                        }
+                        val argContent = rawVarPart.substring(parenStart + 1, rawVarPart.length - 1).trim()
+                        val noArgs = if (argContent.isEmpty()) 0 else argContent.count { it == ';' } + 1
+                        Trace.info(Scope.PARSE, "new function: $variableName, noArgs: $noArgs")
+                        val newOp = CustomFunction(variableName, noArgs,1, exprText, calc)
+                        calc.setUserFunction(newOp)
                         newOp
                     } else {
-                        if (existingOp.isVariable()) {
+                        val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                            ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
+
+                        if (existingOp == null) {
+                            Trace.info(Scope.PARSE, "new variable: $variableName")
+                            val newOp = VarOp(variableName)
+                            calc.setUserVariable(newOp)
+                            newOp
+                        } else if (existingOp.isVariable()) {
                             existingOp
                         } else {
                             throw ParseException("Variable exists", ParseError(ILLEGAL_VARIABLE, -1, variableName))
@@ -177,6 +194,10 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
         while (i < exprList.size) {
             val expr = exprList[i]
+            if (expr.target.isFunction()) { //Skip function definitions in calculation
+                i++
+                continue
+            }
             Op.RES.prior = DEFAULT_LEVEL
 
             Trace.debug(Scope.CALC, "Expression: ${expr.expr}")

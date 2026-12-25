@@ -19,9 +19,15 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
     var parseError: ParseError?
     val pos = ParsePosition(0)
     Trace.info(Scope.PARSE,"Preparsing: $expr")
-    Trace.info(Scope.PARSE,"Brukerdefinerte variable: ${calc.customVariables}")
-    Trace.info(Scope.PARSE,"Predefinerte variable: ${calc.vars}")
+    Trace.info(Scope.PARSE,"Custom variables: ${calc.customVariables}")
+    Trace.info(Scope.PARSE,"Predefined variables: ${calc.vars}")
+    Trace.info(Scope.PARSE,"Custom functions: ${calc.customFunctions}")
     do {
+        val allOperators = buildSet {
+            addAll(calc.operators)
+            addAll(calc.customVariables)
+            addAll(calc.customFunctions)
+        }
         var text: String? = null
         var foundOp = OpMatch()
         i1 = pos.index
@@ -60,7 +66,7 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
             } else {
                 i2 = pos.index
                 if (i2 <= i1) { // Find operator if it exists
-                    foundOp = Op.operator(expr, i1, calc.operators + calc.customVariables)
+                    foundOp = Op.operator(expr, i1, allOperators)
                     oper = foundOp.op?.let { Oper(it, pos.index) }
                 }
             }

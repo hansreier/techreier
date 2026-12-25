@@ -83,7 +83,6 @@ enum class Op(
     V("v", 0, 1),
     W("w", 0, 1),
     M("m", 0, 1),
-    F("f", 0, 1),
     K("k", 0, 1),
     P("p", 0, 1),
     Q("q", 0, 1),
@@ -120,7 +119,7 @@ enum class Op(
         val basicOperators = setOf(ADD, SUBTRACT, MULTIPLY, DIVIDE, POW, SEPARATOR, GT, LT, GTE, LTE, EQ, NEQ, AND, OR)
         val unaryOperators = setOf(NEGATE, NOT)
         val parenthesis = setOf(LEFTP, RIGHTP)
-        val variables = setOf(G, T,  DT, X, DX, Y, DY, Z, U, V, W, M, F, K, P, Q, S, RES, RADIANS)
+        val variables = setOf(G, T,  DT, X, DX, Y, DY, Z, U, V, W, M, K, P, Q, S, RES, RADIANS)
         val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE, UNTIL, REPEAT, PRINT) //not unique list
         val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT, ENDIF, ELSE, BREAK) // Functions without arguments is considered as a quasi-constant
         val controls = setOf(REPEAT, PRINT,  UNTIL, IF, ELSE, ELSEIF, ENDIF, BREAK, DECIMALS)

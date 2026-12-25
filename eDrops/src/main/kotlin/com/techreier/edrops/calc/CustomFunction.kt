@@ -2,7 +2,7 @@ package com.techreier.edrops.calc
 
 import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 
-data class CustomFunction( //TODO ReierAsk
+data class CustomFunction(
     override val abbrev: String,
     override val noArgs: Int,
     override val noResults: Int = 1,
@@ -13,4 +13,7 @@ data class CustomFunction( //TODO ReierAsk
     override var prior: Int = DEFAULT_LEVEL
     override fun isFunction(): Boolean = true
     val expr = Expr(calc, exprStr)
+
+    override fun toString(): String =
+        "CustomFunction(abbrev=$abbrev, noArgs=$noArgs, exprStr=$exprStr)"
 }

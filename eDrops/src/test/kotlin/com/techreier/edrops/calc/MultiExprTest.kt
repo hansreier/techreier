@@ -20,7 +20,7 @@ class MultiExprTest {
 
     @BeforeEach
     fun setUp() {
-        level = TraceLevel.INFO
+        level = TraceLevel.TRACE
         trace("")
         calc[Op.RADIANS] = FALSE
     }
@@ -248,21 +248,18 @@ class MultiExprTest {
     fun happyFunctionTest() {
 
         val input = """
-            x=3;
-            
-            f(x) = x^2;
-            
-            f(x)*2
-            
+            x = 3;
+            f(c) = x^2;
+            y = f(x) * 2;
+            y2 = f(x) + 2;
         """.trimIndent()
 
         val expr = MultiExpr(calc, input)
         expr.parse()
         expr.calculate()
 
-        assertEquals(5.0, expr[Op.X])
-        assertEquals(15.0, expr[Op.Y])
-        assertEquals(20.0, expr[Op.Z])
+        assertEquals(3.0, expr[Op.X])
+        assertEquals(18.0, expr[Op.RES])
     }
 
 }

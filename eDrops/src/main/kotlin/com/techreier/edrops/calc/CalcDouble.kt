@@ -415,6 +415,7 @@ class CalcDouble : Calc<Double>() {
                 if (operator !in customFunctions) {
                     throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
                 }
+                Trace.debug("Calculating custom function: $operator")
                 stack.removeFirst()
                 operator.expr.calculate(false)
                 return
