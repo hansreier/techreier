@@ -13,13 +13,12 @@ import kotlin.reflect.KClass
 abstract class Calc<T: Any> {
     abstract val type: KClass<T>
     abstract val vars: MutableMap<OpI, T>
-    val customFunctions: Set<CustomFunction> = emptySet()
+    var customFunctions: Set<OpI> = emptySet()  //The use of set can be discussed here.
     val printRows = mutableListOf<PrintRow>()
     var customVariables: Set<OpI> = emptySet()
     val stack = ArrayDeque<Any>()
     val s = Op.entries.size
     var decimalSeparator ='.'
-
     //Common operators for all calculators
     var operators: Set<OpI>  = setOf(
         Op.ADD,Op.LOG10, Op.POW10,
@@ -37,8 +36,6 @@ abstract class Calc<T: Any> {
 
     abstract operator fun set(op: OpI, value: T)
 
-    abstract fun set(op: OpI)
-
     abstract fun parseValue(input: String): T
 
     abstract fun setAll(newVars: Map<OpI, T>)
@@ -49,7 +46,15 @@ abstract class Calc<T: Any> {
 
     abstract fun enter(number: Number)
 
-  //  abstract fun setType(op: OpI, variable: OpI)
+    fun setUserVariable(op: OpI) {
+        operators += op
+        customVariables += op
+    }
+
+    fun setUserFunction(op: OpI) {
+        operators += op
+        customFunctions += op
+    }
 
     fun setType(op: OpI, variable: OpI) {
         variable.prior = when {
@@ -93,7 +98,7 @@ abstract class Calc<T: Any> {
                 throw CalcException(TOO_FEW_ARGUMENTS, operator.abbrev)
             }
 
-            if (operator !in operators) {
+            if (operator !in operators) { //TODO ReierAsk wrong for user defined functions
                 err(Scope.CALC, "Operator ${operator.abbrev} invalid for ${type.simpleName}.")
                 throw CalcException(INVALID_ARGUMENT, operator.abbrev)
             }

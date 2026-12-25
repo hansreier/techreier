@@ -10,6 +10,7 @@ import com.techreier.edrops.calc.utils.VarType
 import com.techreier.edrops.calc.utils.varType
 import com.techreier.edrops.config.MAX_DECIMALS
 import com.techreier.edrops.exceptions.CalcException
+import com.techreier.edrops.util.Trace
 import com.techreier.edrops.util.Trace.err
 import com.techreier.edrops.util.formatCompact
 import kotlin.Double.Companion.NaN
@@ -73,11 +74,6 @@ class CalcDouble : Calc<Double>() {
             VarType.BOOLEAN -> if (value > 0.5) 1.0 else 0.0
             VarType.INTEGER -> if (value.isFinite()) value.roundToInt().toDouble() else NaN
         }
-    }
-
-    override fun set(op: OpI) {
-        operators += op
-        customVariables += op
     }
 
     override fun setAll(newVars: Map<OpI, Double>) {
@@ -415,13 +411,14 @@ class CalcDouble : Calc<Double>() {
                 r.add(variable)
             }
 
-            /* ReierAsk Start of implementing custom functions.
             is CustomFunction -> {
-                val func = customFunctions[operator]
-                    ?: throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
-                val args = List(noArgs) { arg.nextDouble() }.reversed()
-                r.add(evalFunction(func, args))
-            }*/
+                if (operator !in customFunctions) {
+                    throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
+                }
+                stack.removeFirst()
+                operator.expr.calculate(false)
+                return
+            }
 
             else -> {
                 val errorText = "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}"
@@ -431,6 +428,7 @@ class CalcDouble : Calc<Double>() {
         }
 
         repeat(noArgs) {
+            Trace.trace("Removes ${stack.first()} from stack")
             stack.removeFirst()
         }
 

@@ -37,11 +37,6 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         vars[op] = value
     }
 
-    override fun set(op: OpI) {
-        vars[op] = BigDecimal.ZERO
-        vars[op] = BigDecimal.ZERO
-    }
-
     override fun setAll(newVars: Map<OpI, BigDecimal>) {
         vars.putAll(newVars)
     }

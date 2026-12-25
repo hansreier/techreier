@@ -14,22 +14,25 @@ class ExprUserFunctionTest {
     @BeforeEach
     fun setUp() {
         calc = CalcDouble()
-        level = TraceLevel.INFO
+        level = TraceLevel.TRACE
         debug("")
     }
 
-    /*
+
     @Test
     fun customFunctionTest() {
         calc[Op.X] = 3.0
-        calc.customFunctions.
-        calc.customFunctions.add(CustomFunction("f(x)", 1,1,"x^2", calc))
-        calc.customFunctions.add(CustomFunction("f(y)", 1,1,"sin(y)", calc))
-        calc.customFunctions[0].expr.parse()
-        calc.customFunctions[1].expr.parse()
-        calc.customFunctions[0].expr.calculate()
+        val fx = CustomFunction("f(x)", 1,1,"x^2", calc)
+        val gy = CustomFunction("f(x)", 1,1,"x^2", calc)
+        calc.customFunctions = setOf(fx, gy)
+        calc.customFunctions.forEach {
+           val expr = Expr(calc, (it as CustomFunction).exprStr)
+           expr.parse()
+           expr.calculate()
+        }
+
         assertEquals(9.0,  calc.result() as Double, 1e-9)
-    }*/
+    }
 
     @Test
     fun nestedCustomFunctionSimulationTest() {
@@ -56,21 +59,81 @@ class ExprUserFunctionTest {
     }
 
     @Test
-    fun sumOfTwoCustomFunctionsSimulationTest() {
-
-        val exprF = Expr(calc, "x ^ 2")
-        exprF.parse()
-        val exprG = Expr(calc, "x + 1")
-        exprG.parse()
-
+    fun twpCustomFunctionsTest() {
         calc[Op.X] = 3.0
-        exprF.calculate(false)
-
-        calc[Op.X] = 4.0
-        exprG.calculate(false)
-
+        val fx = CustomFunction("f(x)", 1,1,"x^2", calc)
+        val gy = CustomFunction("g(x)", 1,1,"x + 1", calc)
+        calc.customFunctions = setOf(fx, gy)
+        calc.customFunctions.forEach {
+            val expr = Expr(calc, (it as CustomFunction).exprStr)   //exprStr
+            expr.parse()
+            expr.calculate(false)
+        }
         calc.operate(Op.ADD, 2)
-        assertEquals(14.0, calc.result() as Double, 1e-9)
+        assertEquals(13.0, calc.result() as Double, 1e-9)
+    }
+
+    @Test
+    fun customFunctionStackFlowTest() {
+        val calc = CalcDouble()
+        calc[Op.X] = 3.0
+
+        val fx = CustomFunction("f(x)", 1, 1, "x^2", calc)
+        val gy = CustomFunction("g(x)", 1, 1, "x + 1", calc)
+        calc.customFunctions = setOf(fx, gy)
+
+        calc.enter(10.0)
+
+        val exprF = Expr(calc, fx.exprStr)
+        exprF.parse()
+        exprF.calculate(false)
+        calc.enter(2.0)
+        calc.operate(Op.MULTIPLY, 2)
+
+        // 10 - (f(x) * 2)  -> -8.0
+        calc.operate(Op.SUBTRACT, 2)
+
+        // g(x) / 2
+        val exprG = Expr(calc, gy.exprStr)
+        exprG.parse()
+        exprG.calculate(false)
+        calc.enter(2.0)
+        calc.operate(Op.DIVIDE, 2)
+
+        // -8.0 + (g(x) / 2) -> -6.0
+        calc.operate(Op.ADD, 2)
+
+        assertEquals(-6.0, calc.result() as Double, 1e-9)
+        calc.traceStack()
+    }
+
+    @Test
+    fun customFunctionExprTest() {
+        val calc = CalcDouble()
+        calc[Op.X] = 3.0
+
+        val fx = CustomFunction("f(x)", 1, 1, "x^2", calc)
+        calc.setUserFunction(fx)
+        fx.expr.parse()
+
+        val expr = Expr(calc, "")
+
+        val tokens = listOf(
+            NumberToken(argument = 3.0, pos = 1),
+            OperatorToken(operator = Op.X, pos = 7, noArgs = 0),        // f argument
+            OperatorToken(operator = fx, pos = 5, noArgs = 1),       // CustomFunction operator
+            OperatorToken(operator = Op.ADD, pos = 3, noArgs = 2),
+            NumberToken(argument = 3.0, pos = 10),
+            OperatorToken(operator = Op.MULTIPLY, pos = 9, noArgs = 2)
+        )
+
+        expr.tokens.clear()
+        expr.tokens.addAll(tokens)
+
+        expr.calculate()
+
+        assertEquals(36.0, calc.result() as Double, 1e-9)
+        calc.traceStack()
     }
 
 }

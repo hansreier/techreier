@@ -46,7 +46,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                     val targetOp = if (existingOp == null) {
                         Trace.info(Scope.PARSE, "new variable: $variableName")
                         val newOp = VarOp(variableName)
-                        calc.set(newOp)
+                        calc.setUserVariable(newOp)
                         newOp
                     } else {
                         if (existingOp.isVariable()) {

@@ -35,10 +35,6 @@ class CalcBigInteger : Calc<BigInteger>() {
         vars[op] = value
     }
 
-    override fun set(op: OpI) {
-        vars[op] = BigInteger.ZERO
-    }
-
     override fun setAll(newVars: Map<OpI, BigInteger>) {
         vars.putAll(newVars)
     }

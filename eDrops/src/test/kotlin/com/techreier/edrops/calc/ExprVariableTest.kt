@@ -172,7 +172,7 @@ class ExprVariableTest {
         val calc = CalcDouble()
         val expr = Expr(calc, "speed + 1")
         val speed = VarOp("speed")
-        calc.set(speed)
+        calc.setUserVariable(speed)
         expr[speed] = 5.0
         expr.parse()
         expr.calculate()
@@ -185,7 +185,7 @@ class ExprVariableTest {
         val calc = CalcDouble()
         val expr = Expr(calc, "speed_kmh + 1")
         val speed_kmh = VarOp("speed_kmh")
-        calc.set(speed_kmh)
+        calc.setUserVariable(speed_kmh)
         expr[speed_kmh] = 5.0
         expr.parse()
         expr.calculate()
@@ -198,7 +198,7 @@ class ExprVariableTest {
         val calc = CalcDouble()
         val expr = Expr(calc, "speed|kmh + 1")
         val speed_kmh = VarOp("speed@kmh")
-        calc.set(speed_kmh)
+        calc.setUserVariable(speed_kmh)
         expr[speed_kmh] = 5.0
         val e = assertThrows <ParseException> { expr.parse() }
         assertEquals(UNPARSEABLE, e.parseError.key)
