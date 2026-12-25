@@ -3,6 +3,7 @@ package com.techreier.edrops.calc
 import com.techreier.edrops.util.Trace
 import com.techreier.edrops.calc.utils.errorIndicator
 import com.techreier.edrops.calc.utils.sanitize
+import com.techreier.edrops.exceptions.CalcException
 import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.util.Trace.level
 import com.techreier.edrops.util.Trace.trace
@@ -57,6 +58,24 @@ class MultiExprTest {
         expr.calculate()
 
         assertEquals(1.0, expr[Op.X])
+    }
+
+    @Test
+    fun uninitializedVariableTest() { // Fails on calculate, not parse
+        val input = "sin(x)"
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        val e = assertThrows<CalcException> { expr.calculate() }
+        assertEquals(UNKNOWN_VARIABLE, e.key)
+    }
+
+    @Test
+    fun unknownKeyWordTest() { // Fails on calculate, not parse
+
+        val input = "sin(æ)"
+        val expr = MultiExpr(calc, input)
+        val e = assertThrows<ParseException> { expr.parse() }
+        assertEquals(UNPARSEABLE, e.parseError.key)
     }
 
     @Test
@@ -223,6 +242,27 @@ class MultiExprTest {
         val expr = MultiExpr(calc, input)
         expr.parse()
         expr.calculate()
+    }
+
+    @Test
+    fun happyFunctionTest() {
+
+        val input = """
+            x=3;
+            
+            f(x) = x^2;
+            
+            f(x)*2
+            
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        assertEquals(5.0, expr[Op.X])
+        assertEquals(15.0, expr[Op.Y])
+        assertEquals(20.0, expr[Op.Z])
     }
 
 }
