@@ -45,7 +45,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                             ParseError(ILLEGAL_VARIABLE_NAME, -1, variableName)
                         )
                     }
-                    val expr = Expr(calc, exprText)  //TODO
+                    val expr = Expr(calc, exprText)
                     val targetOp = if (isFunction) {
                         val existingFunc = calc.customFunctions.find { it.abbrev.equals(variableName, ignoreCase = true) }
                         if (existingFunc != null) {
