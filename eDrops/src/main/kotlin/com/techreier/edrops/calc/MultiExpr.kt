@@ -52,9 +52,15 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                             throw ParseException("Function exists", ParseError(ILLEGAL_VARIABLE, -1, variableName))
                         }
                         val argContent = rawVarPart.substring(parenStart + 1, rawVarPart.length - 1).trim()
-                        val noArgs = if (argContent.isEmpty()) 0 else argContent.count { it == ';' } + 1
+                        val params = if (argContent.isEmpty()) emptyList() else argContent.split(';').map { it.trim() }
+                        params.forEach { paramName ->
+                            if (paramName.isNotEmpty()) {
+                                calc.setCustomVariable(VarOp(paramName))
+                            }
+                        }
+                        val noArgs = params.size
                         Trace.info(Scope.PARSE, "new function: $variableName, noArgs: $noArgs")
-                        val newOp = CustomFunction(variableName, noArgs,1, expr, calc)
+                        val newOp = CustomFunction(variableName, noArgs, 1, expr, calc)
                         calc.setCustomFunction(newOp)
                         newOp
                     } else {

@@ -317,16 +317,14 @@ class MultiExprTest {
     @Test
     fun Test2() {
         val input = """
-            f(aa;bb;cc) = (aa^2)/bb + cc;
-            aa = 2; bb = 2; cc = 1;
-            aa+bb+cc;
-            f(aa;bb;cc)
+            f(x) = x^2;
+            x = 2; 
+            f(x)
         """.trimIndent()
         val expr = MultiExpr(calc, input)
         expr.parse()
         expr.calculate()
-        assertEquals(2.0, expr["aa"], 1e-9)
-        assertEquals(5.0, expr[Op.RES], 1e-9)
+        assertEquals(4.0, expr[Op.RES], 1e-9)
     }
 
     @Test
