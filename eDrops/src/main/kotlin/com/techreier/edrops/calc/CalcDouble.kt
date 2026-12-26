@@ -423,7 +423,10 @@ class CalcDouble : Calc<Double>() {
                     throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
                 }
                 Trace.debug(Scope.CALC,"Custom function: $operator")
-                stack.removeFirst()
+                operator.noArgs
+                repeat(operator.noArgs) {
+                    stack.removeFirst()
+                }
                 operator.expr.calculate(false)
                 return
             }

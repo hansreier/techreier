@@ -302,16 +302,31 @@ class MultiExprTest {
     }
 
     @Test
-    fun twoArgumentsTest() {
+    fun treeArgumentsTest() {
         val input = """
-            f(x;y) = (x^2)/y; 
-            x = 2; y = 2;
-            f(x;y)
+            f(x;y;z) = (x^2)/y + z; 
+            x = 2; y = 2; z = 1;
+            f(x;y;z)
         """.trimIndent()
         val expr = MultiExpr(calc, input)
         expr.parse()
         expr.calculate()
-        assertEquals(Math.PI, expr[Op.RES], 1e-9)
+        assertEquals(3.0, expr[Op.RES], 1e-9)
+    }
+
+    @Test
+    fun Test2() {
+        val input = """
+            f(aa;bb;cc) = (aa^2)/bb + cc;
+            aa = 2; bb = 2; cc = 1;
+            aa+bb+cc;
+            f(aa;bb;cc)
+        """.trimIndent()
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+        assertEquals(2.0, expr["aa"], 1e-9)
+        assertEquals(5.0, expr[Op.RES], 1e-9)
     }
 
     @Test

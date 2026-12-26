@@ -185,7 +185,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
     }
 
     fun calculate() {
-        Trace.info(Scope.CALC, "calculating multi expressions")
+        Trace.info(Scope.CALC, "calculating multi expression")
 
         var i = 0
         var count = 0

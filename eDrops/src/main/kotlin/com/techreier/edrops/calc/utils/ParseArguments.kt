@@ -67,7 +67,7 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
 
 val range = if (parenthesis) Range(min, max) else Range(min, min) //Required for Negate function
 
-    debug(Scope.PARSE,"arguments found for $operatorText range=${range} count=$arguments.size")
+    debug(Scope.PARSE,"arguments found for $operatorText range=${range} count=${arguments.size}")
 
     if ((function.noArgs >=0) && (noSeparators + 1) != function.noArgs ) {
         val error = ParseError(WRONG_ARGUMENT_COUNT, tokens[range.min].position, operatorText)
