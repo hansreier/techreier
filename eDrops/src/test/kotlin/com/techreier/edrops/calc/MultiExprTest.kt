@@ -249,7 +249,7 @@ class MultiExprTest {
 
         val input = """
             x = 3;
-            f(c) = x^2;
+            f(x) = x^2;
             y = f(x) * 2;
             y2 = f(x) + 2;
         """.trimIndent()
@@ -261,6 +261,79 @@ class MultiExprTest {
         assertEquals(3.0, expr[Op.X])
         assertEquals(18.0, expr[Op.Y])
         assertEquals(11.0, expr["y2"])
+    }
+
+    @Test
+    fun functionFirstTest() {
+
+        val input = """
+        
+            f(x) = x^2;
+            
+            x = 3;
+            f(x)
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        assertEquals(9.0, expr[Op.RES])
+    }
+
+    @Test
+    fun nameCollisionTest() {
+
+        val input = "x(x) = x^2; x=5; x(x)"
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        assertEquals(25.0, expr[Op.RES])
+    }
+
+    @Test
+    fun unusedArgumentTest() {  //TODO ReierAsk fix, perhaps add x to variable list
+        val input = "x=-1; f(x) = pi; f(x)"
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+        assertEquals(Math.PI, expr[Op.RES], 1e-9)
+    }
+
+    @Test
+    fun twoArgumentsTest() {
+        val input = """
+            f(x;y) = (x^2)/y; 
+            x = 2; y = 2;
+            f(x;y)
+        """.trimIndent()
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+        assertEquals(Math.PI, expr[Op.RES], 1e-9)
+    }
+
+    @Test
+    fun nestedFunctionTest() {
+
+        val input = """
+            x = 3;
+            f(x) = x^2;
+            gg(x) = f(x + 1) * 2;
+            y = f(f(x));
+            y2 = gg(f(x) - 7);
+            y3 = f(gg(x - 1) - 10);
+        """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        assertEquals(3.0, expr[Op.X])
+        assertEquals(81.0, expr[Op.Y])      // f(f(3)) = f(9) = 81
+        assertEquals(18.0, expr["y2"])      // g(9 - 7) = g(2) = f(3) * 2 = 18
+        assertEquals(64.0, expr["y3"])      // f(g(2) - 10) = f(18 - 10) = f(8) = 64
     }
 
 }

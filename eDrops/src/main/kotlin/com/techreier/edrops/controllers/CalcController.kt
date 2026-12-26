@@ -81,10 +81,9 @@ class CalcController(
                 redirectAttributes.addFlashAttribute("selected", true)
                 return "redirect:$CALC_DIR"
             }
-            logger.info("calculate multiexpression")
             calc.decimalSeparator = decimalSeparator
             try {
-                logger.info("Calculating multiexpression: $input")
+                logger.info("Multiexpr: $input")
                 val expr = MultiExpr(calc, input)
                 expr.parse()
                 expr.calculate()

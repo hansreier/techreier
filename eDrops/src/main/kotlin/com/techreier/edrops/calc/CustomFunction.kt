@@ -14,5 +14,5 @@ data class CustomFunction(
     override fun isFunction(): Boolean = true
 
     override fun toString(): String =
-        "CustomFunction(abbrev=$abbrev, noArgs=$noArgs, exprStr=$expr.exprStr)"
+        "CustomFunction(abbrev=$abbrev, noArgs=$noArgs, exprStr=${expr.expr})"
 }

@@ -10,6 +10,7 @@ import com.techreier.edrops.calc.utils.VarType
 import com.techreier.edrops.calc.utils.varType
 import com.techreier.edrops.config.MAX_DECIMALS
 import com.techreier.edrops.exceptions.CalcException
+import com.techreier.edrops.util.Scope
 import com.techreier.edrops.util.Trace
 import com.techreier.edrops.util.Trace.err
 import com.techreier.edrops.util.formatCompact
@@ -421,7 +422,7 @@ class CalcDouble : Calc<Double>() {
                 if (operator !in customFunctions) {
                     throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
                 }
-                Trace.debug("Calculating custom function: $operator")
+                Trace.debug(Scope.CALC,"Custom function: $operator")
                 stack.removeFirst()
                 operator.expr.calculate(false)
                 return

@@ -19,9 +19,9 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
     var parseError: ParseError?
     val pos = ParsePosition(0)
     Trace.info(Scope.PARSE,"Preparsing: $expr")
-    Trace.info(Scope.PARSE,"Custom variables: ${calc.customVariables}")
-    Trace.info(Scope.PARSE,"Predefined variables: ${calc.vars}")
-    Trace.info(Scope.PARSE,"Custom functions: ${calc.customFunctions}")
+    Trace.debug(Scope.PARSE,"Custom variables: ${calc.customVariables}")
+    Trace.debug(Scope.PARSE,"Predefined variables: ${calc.vars}")
+    Trace.debug(Scope.PARSE,"Custom functions: ${calc.customFunctions}")
     do {
         val allOperators = buildSet {
             addAll(calc.operators)
