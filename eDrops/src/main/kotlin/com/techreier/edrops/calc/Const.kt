@@ -11,13 +11,15 @@ const val FALSE = 0.0
 const val COMMENT_PREFIX = "//"
 const val MAX_CALC_ITERATIONS = 1000
 const val MAX_CUSTOM_VARIABLES = 50
+const val MAX_CUSTOM_FUNCTIONS = 20
 const val MAX_CALC_INPUT_SIZE = 50000
-// const val MAX_CUSTOM_FUNCTIONS = 20   TODO ReierAsk
-
+const val MAX_LEFT_LENGTH = 40
 // Parsing errors
-const val TOO_MANY_VARIABLES ="TooMenyVariables"
+const val TOO_MANY_VARIABLES ="TooManyVariables"
+const val TOO_MANY_FUNCTIONS ="TooManyFunctions"
 const val USED_SYMBOL = "UsedSymbol"
 const val ILLEGAL_VARIABLE_NAME = "IllegalVariableName"
+const val ILLEGAL_LEFT_LENGTH = "IllegalLeftLength"
 const val MISSING_OPERATOR = "MissingOperator"
 const val UNPARSEABLE = "Unparseable"
 const val UNCLOSED_TEXT = "UnclosedText"

@@ -56,6 +56,9 @@ abstract class Calc<T: Any> {
     }
 
     fun setCustomFunction(op: OpI) {
+        if (customFunctions.size >= MAX_CUSTOM_FUNCTIONS) {
+            throw CalcException(TOO_MANY_FUNCTIONS, op.abbrev)
+        }
         operators += op
         customFunctions += op
     }

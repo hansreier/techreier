@@ -35,6 +35,12 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
             try {
                 if (eqIndex != -1) {
                     val rawVarPart = assignment.substring(0, eqIndex).trim()
+                    if (rawVarPart.length > MAX_LEFT_LENGTH) {
+                        throw ParseException(
+                            "Too many characters in symbol",
+                            ParseError(ILLEGAL_LEFT_LENGTH, 0, rawVarPart)
+                        )
+                    }
                     val parenStart = rawVarPart.indexOf('(')
                     val isFunction = parenStart != -1 && rawVarPart.endsWith(")")
                     val variableName = (if (isFunction) rawVarPart.substring(0, parenStart).trim() else rawVarPart).lowercase()
@@ -48,6 +54,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                     val expr = Expr(calc, exprText)
                     val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
                         ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                        ?: calc.customFunctions.find { it.abbrev.equals(variableName, ignoreCase = true) }
                     val targetOp = if (isFunction) {
                         if (existingOp != null) {
                             throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, variableName))

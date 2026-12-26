@@ -107,6 +107,8 @@ class CalcController(
                 return "redirect:/$HOME_DIR"
             }
             model.addAttribute("calcForm", calcForm)
+            calc.customVariables = emptySet()
+            calc.customFunctions = emptySet()
             operatorHelp(model)
             return CALC
         }
