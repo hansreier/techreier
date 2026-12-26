@@ -12,7 +12,6 @@ data class CustomFunction(
 ) : OpI {
     override var prior: Int = DEFAULT_LEVEL
     override fun isFunction(): Boolean = true
-  //  val expr = Expr(calc, exprStr) //TODO ReierAsk probable this is created elsewhere
 
     override fun toString(): String =
         "CustomFunction(abbrev=$abbrev, noArgs=$noArgs, exprStr=$expr.exprStr)"
