@@ -73,7 +73,6 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         }
                     }
 
-                  //  val expr = Expr(calc, exprText)  //TODO ReierAsk remove
                     expr.parse()
                     expr.target = targetOp
                     exprList.add(expr)

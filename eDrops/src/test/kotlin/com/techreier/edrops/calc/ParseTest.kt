@@ -244,7 +244,7 @@ class ParseTest {
     }
 
     @Test
-    fun crossedNestingTest() {  //TODO ReierAsk gikk rett gjennom
+    fun crossedNestingTest() {
         val input = "repeat; if (x > 0); until (x > 5); endif"
 
         val expr = MultiExpr(calc, input)
