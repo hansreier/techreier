@@ -22,11 +22,13 @@ class ExprUserFunctionTest {
     @Test
     fun customFunctionTest() {
         calc[Op.X] = 3.0
-        val fx = CustomFunction("f(x)", 1,1,"x^2", calc)
-        val gy = CustomFunction("f(x)", 1,1,"x^2", calc)
+        val exprfx = Expr(calc,"x^2" )
+        val exprgy = Expr(calc,"x^2" )
+        val fx = CustomFunction("f(x)", 1,1,exprfx, calc)
+        val gy = CustomFunction("f(x)", 1,1,exprgy, calc)
         calc.customFunctions = setOf(fx, gy)
         calc.customFunctions.forEach {
-           val expr = Expr(calc, (it as CustomFunction).exprStr)
+           val expr = (it as CustomFunction).expr
            expr.parse()
            expr.calculate()
         }
@@ -61,16 +63,18 @@ class ExprUserFunctionTest {
     @Test
     fun twpCustomFunctionsTest() {
         calc[Op.X] = 3.0
-        val fx = CustomFunction("f(x)", 1,1,"x^2", calc)
-        val gy = CustomFunction("g(x)", 1,1,"x + 1", calc)
+        val exprfx = Expr(calc,"x^2" )
+        val exprgy = Expr(calc,"x*2" )
+        val fx = CustomFunction("f(x)", 1,1,exprfx, calc)
+        val gy = CustomFunction("g(y)", 1,1,exprgy, calc)
         calc.customFunctions = setOf(fx, gy)
         calc.customFunctions.forEach {
-            val expr = Expr(calc, (it as CustomFunction).exprStr)   //exprStr
+            val expr = (it as CustomFunction).expr  //exprStr
             expr.parse()
             expr.calculate(false)
         }
         calc.operate(Op.ADD, 2)
-        assertEquals(13.0, calc.result() as Double, 1e-9)
+        assertEquals(15.0, calc.result() as Double, 1e-9)
     }
 
     @Test
@@ -78,13 +82,17 @@ class ExprUserFunctionTest {
         val calc = CalcDouble()
         calc[Op.X] = 3.0
 
-        val fx = CustomFunction("f(x)", 1, 1, "x^2", calc)
-        val gy = CustomFunction("g(x)", 1, 1, "x + 1", calc)
+        val exprfx = Expr(calc,"x^2" )
+        val exprgy = Expr(calc,"x + 1" )
+
+        val fx = CustomFunction("f(x)", 1, 1, exprfx, calc)
+        val gy = CustomFunction("g(x)", 1, 1, exprgy, calc)
         calc.customFunctions = setOf(fx, gy)
 
         calc.enter(10.0)
 
-        val exprF = Expr(calc, fx.exprStr)
+
+        val exprF = Expr(calc, exprfx.expr)
         exprF.parse()
         exprF.calculate(false)
         calc.enter(2.0)
@@ -94,7 +102,7 @@ class ExprUserFunctionTest {
         calc.operate(Op.SUBTRACT, 2)
 
         // g(x) / 2
-        val exprG = Expr(calc, gy.exprStr)
+        val exprG = Expr(calc, exprgy.expr)
         exprG.parse()
         exprG.calculate(false)
         calc.enter(2.0)
@@ -112,8 +120,9 @@ class ExprUserFunctionTest {
         val calc = CalcDouble()
         calc[Op.X] = 3.0
 
-        val fx = CustomFunction("f(x)", 1, 1, "x^2", calc)
-        calc.setUserFunction(fx)
+        val exprfx = Expr(calc, "x^2" )
+        val fx = CustomFunction("f(x)", 1, 1, exprfx, calc)
+        calc.setCustomFunction(fx)
         fx.expr.parse()
 
         val expr = Expr(calc, "")

@@ -259,7 +259,8 @@ class MultiExprTest {
         expr.calculate()
 
         assertEquals(3.0, expr[Op.X])
-        assertEquals(18.0, expr[Op.RES])
+        assertEquals(18.0, expr[Op.Y])
+        assertEquals(11.0, expr["y2"])
     }
 
 }

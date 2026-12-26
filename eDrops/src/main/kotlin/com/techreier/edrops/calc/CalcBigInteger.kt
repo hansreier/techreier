@@ -44,6 +44,12 @@ class CalcBigInteger : Calc<BigInteger>() {
         return variable
     }
 
+    override operator fun get(name: String): BigInteger {
+        val op = vars.keys.find { it.abbrev == name }
+            ?: throw IllegalArgumentException("No variable $name")
+        return get(op)
+    }
+
     override fun bool(value: Any): Boolean = when (value) {
         is Boolean -> value
         is BigInteger -> value == BigInteger.ONE

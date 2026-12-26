@@ -40,6 +40,10 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         return calc[op]
     }
 
+    operator fun get(name: String): T {
+        return calc[name]
+    }
+
     fun bool(value: Any): Boolean = calc.bool(value)
 
     fun result(): T {
@@ -81,7 +85,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         val result = preparse(calc, expr)
         result.parseError?.let { throw ParseException("preparsing error", it) }
         rawTokens = result.tokens
-        debug(Scope.PARSE,"Parsing")
+        debug(Scope.PARSE,"Parsing $expr")
         if (rawTokens.isEmpty()) return
         recursiveParse(Range(0, rawTokens.size - 1), 0)
         debug(Scope.PARSE,"Parsed")

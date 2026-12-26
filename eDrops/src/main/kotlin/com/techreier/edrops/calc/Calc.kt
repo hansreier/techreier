@@ -42,16 +42,18 @@ abstract class Calc<T: Any> {
 
     abstract operator fun get(op: OpI): T
 
+    abstract operator fun get(name: String): T
+
     abstract fun bool(value: Any): Boolean
 
     abstract fun enter(number: Number)
 
-    fun setUserVariable(op: OpI) {
+    fun setCustomVariable(op: OpI) {
         operators += op
         customVariables += op
     }
 
-    fun setUserFunction(op: OpI) {
+    fun setCustomFunction(op: OpI) {
         operators += op
         customFunctions += op
     }

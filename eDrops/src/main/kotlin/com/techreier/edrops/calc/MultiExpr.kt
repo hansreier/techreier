@@ -45,7 +45,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                             ParseError(ILLEGAL_VARIABLE_NAME, -1, variableName)
                         )
                     }
-
+                    val expr = Expr(calc, exprText)  //TODO
                     val targetOp = if (isFunction) {
                         val existingFunc = calc.customFunctions.find { it.abbrev.equals(variableName, ignoreCase = true) }
                         if (existingFunc != null) {
@@ -54,8 +54,8 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         val argContent = rawVarPart.substring(parenStart + 1, rawVarPart.length - 1).trim()
                         val noArgs = if (argContent.isEmpty()) 0 else argContent.count { it == ';' } + 1
                         Trace.info(Scope.PARSE, "new function: $variableName, noArgs: $noArgs")
-                        val newOp = CustomFunction(variableName, noArgs,1, exprText, calc)
-                        calc.setUserFunction(newOp)
+                        val newOp = CustomFunction(variableName, noArgs,1, expr, calc)
+                        calc.setCustomFunction(newOp)
                         newOp
                     } else {
                         val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
@@ -64,7 +64,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         if (existingOp == null) {
                             Trace.info(Scope.PARSE, "new variable: $variableName")
                             val newOp = VarOp(variableName)
-                            calc.setUserVariable(newOp)
+                            calc.setCustomVariable(newOp)
                             newOp
                         } else if (existingOp.isVariable()) {
                             existingOp
@@ -73,7 +73,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         }
                     }
 
-                    val expr = Expr(calc, exprText)
+                  //  val expr = Expr(calc, exprText)  //TODO ReierAsk remove
                     expr.parse()
                     expr.target = targetOp
                     exprList.add(expr)
@@ -271,6 +271,10 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
     }
 
     operator fun get(op: OpI): T {
+        return calc[op]
+    }
+
+    operator fun get(op: String): T {
         return calc[op]
     }
 
