@@ -179,7 +179,7 @@ class MultiExprTest {
         }
         val errorIndicator = errorIndicator(input.sanitize(), e.parseError)
         Trace.info(errorIndicator)
-        assertEquals(ILLEGAL_VARIABLE, e.parseError.key)
+        assertEquals(USED_SYMBOL, e.parseError.key)
     }
 
     @Test
@@ -286,10 +286,9 @@ class MultiExprTest {
 
         val input = "x(x) = x^2; x=5; x(x)"
         val expr = MultiExpr(calc, input)
-        expr.parse()
-        expr.calculate()
+        val e = assertThrows<ParseException> {expr.parse()}
 
-        assertEquals(25.0, expr[Op.RES])
+        assertEquals(USED_SYMBOL, e.parseError.key)
     }
 
     @Test
@@ -315,38 +314,121 @@ class MultiExprTest {
     }
 
     @Test
-    fun Test2() {
+    fun testFunctionDefinitionAndCall() {
         val input = """
-            f(x) = x^2;
-            x = 2; 
-            f(x)
+            f(h) = h^3;
+            xx = 2; 
+            f(xx)
         """.trimIndent()
         val expr = MultiExpr(calc, input)
         expr.parse()
         expr.calculate()
-        assertEquals(4.0, expr[Op.RES], 1e-9)
+        assertEquals(8.0, expr[Op.RES], 1e-9)
     }
 
     @Test
-    fun nestedFunctionTest() {
+    fun testFunctionInCustomFunction() {
+        val input = """
+            f(h) = h^3;
+            x = 90; 
+            f(sin(x)+1)
+        """.trimIndent()
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+        assertEquals(8.0, expr[Op.RES], 1e-9)
+    }
 
+    @Test
+    fun testCustomFunctionInFunction() {
+        val input = """
+            f(h) = h + 45;
+            x = 45; 
+            sin(f(x))
+        """.trimIndent()
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+        assertEquals(1.0, expr[Op.RES], 1e-9)
+    }
+
+    @Test
+    fun nestedFunctionSimpleTest() {
         val input = """
             x = 3;
             f(x) = x^2;
-            gg(x) = f(x + 1) * 2;
             y = f(f(x));
-            y2 = gg(f(x) - 7);
-            y3 = f(gg(x - 1) - 10);
-        """.trimIndent()
+    """.trimIndent()
 
         val expr = MultiExpr(calc, input)
         expr.parse()
         expr.calculate()
 
         assertEquals(3.0, expr[Op.X])
-        assertEquals(81.0, expr[Op.Y])      // f(f(3)) = f(9) = 81
-        assertEquals(18.0, expr["y2"])      // g(9 - 7) = g(2) = f(3) * 2 = 18
-        assertEquals(64.0, expr["y3"])      // f(g(2) - 10) = f(18 - 10) = f(8) = 64
+        assertEquals(81.0, expr[Op.Y]) // f(f(3)) = f(9) = 81
+    }
+
+    @Test
+    fun customFunctionSuperTest() {
+        val input = """
+        x = 3;
+        a = 2;
+        f(x) = x^2;
+        constFn(x) = pi;
+        gg(a; b) = (a + 1) * b;
+        hh(x) = f(x + 1) * 2;
+        r1 = constFn(x);
+        r2 = gg(a; x);
+        r3 = f(f(x));
+        r4 = hh(f(x) - 7);
+        r5 = f(hh(x - 1) - 10);
+    """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        assertEquals(Math.PI, expr["r1"], 1e-9)  // constFn(3) = pi (ubrukt arg, ikke 3.0)
+        assertEquals(9.0, expr["r2"], 1e-9)      // gg(2; 3) = (2 + 1) * 3 = 9
+        assertEquals(81.0, expr["r3"], 1e-9)     // f(f(3)) = f(9) = 81
+        assertEquals(18.0, expr["r4"], 1e-9)     // hh(9 - 7) = hh(2) = f(3) * 2 = 18
+        assertEquals(64.0, expr["r5"], 1e-9)     // f(hh(2) - 10) = f(18 - 10) = f(8) = 64
+    }
+
+    @Test
+    fun repeatedParameterTest() {
+        val input = """
+        x = 10;
+        a = 100;
+        b = 200;
+        f(x) = x^2 + x;
+        h(a; b) = a^2 + b * a;
+        r1 = f(2);
+        r2 = h(2; 3);
+    """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        assertEquals(6.0, expr["r1"], 1e-9)   // 2^2 + 2 = 6
+        assertEquals(10.0, expr["r2"], 1e-9)  // 2^2 + 3 * 2 = 10
+    }
+
+    @Test
+    fun gTest() {
+        val input = """
+        g = 9.81;
+        r1 = g;
+        r2 = g(2 + 3);
+    """.trimIndent()
+
+        val expr = MultiExpr(calc, input)
+        expr.parse()
+        expr.calculate()
+
+        val gVal = expr["r1"]
+        assertEquals(gVal * 5.0, expr["r2"], 1e-9)
     }
 
 }

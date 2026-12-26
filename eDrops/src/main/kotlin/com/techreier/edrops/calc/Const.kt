@@ -16,7 +16,7 @@ const val MAX_CALC_INPUT_SIZE = 50000
 
 // Parsing errors
 const val TOO_MANY_VARIABLES ="TooMenyVariables"
-const val ILLEGAL_VARIABLE = "IllegalVariable"
+const val USED_SYMBOL = "UsedSymbol"
 const val ILLEGAL_VARIABLE_NAME = "IllegalVariableName"
 const val MISSING_OPERATOR = "MissingOperator"
 const val UNPARSEABLE = "Unparseable"

@@ -31,6 +31,8 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         }
     }
 
+    override  fun getFromStack(): BigDecimal = stack.removeFirst() as BigDecimal
+
     override fun value(value: Any): BigDecimal = value as BigDecimal
 
     override operator fun set(op: OpI, value: BigDecimal) {

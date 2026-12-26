@@ -32,6 +32,8 @@ abstract class Calc<T: Any> {
         stack.clear()
     }
 
+    abstract fun getFromStack(): T
+
     abstract fun value(value: Any): T
 
     abstract operator fun set(op: OpI, value: T)

@@ -64,6 +64,8 @@ class CalcDouble : Calc<Double>() {
 
     }
 
+    override  fun getFromStack(): Double = stack.removeFirst() as Double
+
     override fun value(value: Any): Double = value as Double
 
     override operator fun set(op: OpI, value: Double) {
@@ -423,11 +425,9 @@ class CalcDouble : Calc<Double>() {
                     throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
                 }
                 Trace.debug(Scope.CALC,"Custom function: $operator")
-                operator.noArgs
-                repeat(operator.noArgs) {
-                    stack.removeFirst()
-                }
-                operator.expr.calculate(false)
+                val args = List(operator.noArgs) { stack.removeFirst() as Number}.reversed()
+                operator.expr.calculate(args)
+
                 return
             }
 
@@ -439,7 +439,7 @@ class CalcDouble : Calc<Double>() {
         }
 
         repeat(noArgs) {
-            Trace.trace("Removes ${stack.first()} from stack")
+            Trace.trace(Scope.CALC, "Removes ${stack.first()} from stack")
             stack.removeFirst()
         }
 

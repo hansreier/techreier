@@ -29,6 +29,8 @@ class CalcBigInteger : Calc<BigInteger>() {
         }
     }
 
+    override  fun getFromStack(): BigInteger = stack.removeFirst() as BigInteger
+
     override fun value(value: Any): BigInteger = value as BigInteger
 
     override operator fun set(op: OpI, value: BigInteger) {

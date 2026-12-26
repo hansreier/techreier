@@ -46,10 +46,11 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         )
                     }
                     val expr = Expr(calc, exprText)
+                    val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                        ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
                     val targetOp = if (isFunction) {
-                        val existingFunc = calc.customFunctions.find { it.abbrev.equals(variableName, ignoreCase = true) }
-                        if (existingFunc != null) {
-                            throw ParseException("Function exists", ParseError(ILLEGAL_VARIABLE, -1, variableName))
+                        if (existingOp != null) {
+                            throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, variableName))
                         }
                         val argContent = rawVarPart.substring(parenStart + 1, rawVarPart.length - 1).trim()
                         val params = if (argContent.isEmpty()) emptyList() else argContent.split(';').map { it.trim() }
@@ -64,9 +65,6 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         calc.setCustomFunction(newOp)
                         newOp
                     } else {
-                        val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
-                            ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
-
                         if (existingOp == null) {
                             Trace.info(Scope.PARSE, "new variable: $variableName")
                             val newOp = VarOp(variableName)
@@ -75,7 +73,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         } else if (existingOp.isVariable()) {
                             existingOp
                         } else {
-                            throw ParseException("Variable exists", ParseError(ILLEGAL_VARIABLE, -1, variableName))
+                            throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, variableName))
                         }
                     }
 
