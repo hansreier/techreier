@@ -2,7 +2,7 @@ package com.techreier.edrops.calc
 
 import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.utils.errorIndicator
-import com.techreier.edrops.calc.utils.isValidVarName
+import com.techreier.edrops.calc.utils.isValidName
 import com.techreier.edrops.calc.utils.maskComments
 import com.techreier.edrops.calc.utils.sanitize
 import com.techreier.edrops.calc.utils.splitMultiExpr
@@ -43,21 +43,21 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                     }
                     val parenStart = rawVarPart.indexOf('(')
                     val isFunction = parenStart != -1 && rawVarPart.endsWith(")")
-                    val variableName = (if (isFunction) rawVarPart.substring(0, parenStart).trim() else rawVarPart).lowercase()
+                    val name = (if (isFunction) rawVarPart.substring(0, parenStart).trim() else rawVarPart).lowercase()
 
-                    if (!variableName.isValidVarName()) {  //TODO ReierAsk wrong error message for functions.
+                    if (!name.isValidName()) {
                         throw ParseException(
-                            "Illegal variable name",
-                            ParseError(ILLEGAL_VARIABLE_NAME, -1, variableName)
+                            "Illegal definition name",
+                            ParseError(if (isFunction) ILLEGAL_FUNCTION_NAME else ILLEGAL_VARIABLE_NAME, -1, name)
                         )
                     }
                     val expr = Expr(calc, exprText)
-                    val existingOp: OpI? = Op.entries.find { it.abbrev.equals(variableName, ignoreCase = true) }
-                        ?: calc.customVariables.find { it.abbrev.equals(variableName, ignoreCase = true) }
-                        ?: calc.customFunctions.find { it.abbrev.equals(variableName, ignoreCase = true) }
+                    val existingOp: OpI? = Op.entries.find { it.abbrev.equals(name, ignoreCase = true) }
+                        ?: calc.customVariables.find { it.abbrev.equals(name, ignoreCase = true) }
+                        ?: calc.customFunctions.find { it.abbrev.equals(name, ignoreCase = true) }
                     val targetOp = if (isFunction) {
                         if (existingOp != null) {
-                            throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, variableName))
+                            throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, name))
                         }
                         val argContent = rawVarPart.substring(parenStart + 1, rawVarPart.length - 1).trim()
                         val params = if (argContent.isEmpty()) emptyList() else argContent.split(';').map { it.trim() }
@@ -67,20 +67,20 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                             }
                         }
                         val noArgs = params.size
-                        Trace.info(Scope.PARSE, "new function: $variableName, noArgs: $noArgs")
-                        val newOp = CustomFunction(variableName, noArgs, 1, expr, calc)
+                        Trace.info(Scope.PARSE, "new function: $name, noArgs: $noArgs")
+                        val newOp = CustomFunction(name, noArgs, 1, expr, calc)
                         calc.setCustomFunction(newOp)
                         newOp
                     } else {
                         if (existingOp == null) {
-                            Trace.info(Scope.PARSE, "new variable: $variableName")
-                            val newOp = VarOp(variableName)
+                            Trace.info(Scope.PARSE, "new variable: $name")
+                            val newOp = VarOp(name)
                             calc.setCustomVariable(newOp)
                             newOp
                         } else if (existingOp.isVariable()) {
                             existingOp
                         } else {
-                            throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, variableName))
+                            throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, name))
                         }
                     }
 

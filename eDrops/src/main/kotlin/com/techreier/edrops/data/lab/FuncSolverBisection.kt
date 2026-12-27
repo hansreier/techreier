@@ -28,16 +28,20 @@ object FuncSolverBisection : IExpression {
     """.trimIndent()
 
     val EXPR = """
+        
+    f(x) = x^2 - 2;    
+        
     decimals(6);
     xmin = 1;
     xmax = 2;
     x = xmin;
     ymin = 0;
     first = true;
+    
     print("x"; "y");
 
     repeat;
-        y = x^2 - 2;      // y = f(x) = 0
+        y = f(x);
         print(x; y);
 
         if (first);

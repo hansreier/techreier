@@ -216,5 +216,5 @@ fun String.sanitize(): String = this
 
 fun Char.isPseudoLetter(): Boolean = isLetter() || this in PSEUDO_LETTERS
 fun Char.isPseudoLetterOrDigit(): Boolean = isLetterOrDigit() || this in PSEUDO_LETTERS
-fun String.isValidVarName(): Boolean =
+fun String.isValidName(): Boolean =
     isNotEmpty() && first().isPseudoLetter() && all { it.isPseudoLetterOrDigit() }

@@ -2,6 +2,7 @@ package com.techreier.edrops.calc
 
 import com.techreier.edrops.calc.Op.Companion.variables
 import com.techreier.edrops.calc.utils.*
+import com.techreier.edrops.exceptions.CalcException
 import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.exceptions.VariableException
 import com.techreier.edrops.util.Scope
@@ -69,33 +70,41 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
 
     // Calculate for functions. Have to keep the local function parameters...
     fun calculate(args: List<Number>): OpI {
-        var lastOperator: OpI = Op.DUMMY
-        val localVars = mutableMapOf<OpI, Double>()
-        var argIndex = 0
-        trace(Scope.CALC, "calculate args=$args")
-        for (t in tokens) {
-            when (t) {
-                is NumberToken -> calc.enter(t.argument)
-                is TextToken -> calc.enterText(t.argument)
-                is OperatorToken -> {
-                    if (t.operator.isVariable()) {
-                        val value = localVars[t.operator] ?: if (argIndex < args.size) {
-                            args[argIndex++].toDouble().also { localVars[t.operator] = it }
-                        } else null
+        if (calc.depth > MAX_CALC_DEPTH) {
+            throw CalcException(CALC_DEPTH_EXCEEDED, "Max calc depth exceeded")
+        }
+        calc.depth++
+        try {
+            var lastOperator: OpI = Op.DUMMY
+            val localVars = mutableMapOf<OpI, Double>()
+            var argIndex = 0
+            trace(Scope.CALC, "calculate args=$args")
+            for (t in tokens) {
+                when (t) {
+                    is NumberToken -> calc.enter(t.argument)
+                    is TextToken -> calc.enterText(t.argument)
+                    is OperatorToken -> {
+                        if (t.operator.isVariable()) {
+                            val value = localVars[t.operator] ?: if (argIndex < args.size) {
+                                args[argIndex++].toDouble().also { localVars[t.operator] = it }
+                            } else null
 
-                        if (value != null) {
-                            calc.enter(value)
+                            if (value != null) {
+                                calc.enter(value)
+                            } else {
+                                calc.operate(t.operator, t.noArgs)
+                            }
                         } else {
                             calc.operate(t.operator, t.noArgs)
                         }
-                    } else {
-                        calc.operate(t.operator, t.noArgs)
+                        lastOperator = t.operator
                     }
-                    lastOperator = t.operator
                 }
             }
+            return lastOperator
+        } finally {
+            calc.depth--
         }
-        return lastOperator
     }
 
     fun calculate(localVars: Map<OpI, Double>): OpI {

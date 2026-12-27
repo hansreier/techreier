@@ -1,6 +1,7 @@
 package com.techreier.edrops.calc
 
 const val MAX_EXPRESSION_DEPTH = 100
+const val MAX_CALC_DEPTH = 30
 const val MAX_TOKENS = 1000
 const val MAX_TEXT_VAR_SIZE = 40
 const val MAX_PRINT_COLUMN_SIZE = 10
@@ -19,6 +20,7 @@ const val TOO_MANY_VARIABLES ="TooManyVariables"
 const val TOO_MANY_FUNCTIONS ="TooManyFunctions"
 const val USED_SYMBOL = "UsedSymbol"
 const val ILLEGAL_VARIABLE_NAME = "IllegalVariableName"
+const val ILLEGAL_FUNCTION_NAME = "IllegalFunctionName"
 const val ILLEGAL_LEFT_LENGTH = "IllegalLeftLength"
 const val MISSING_OPERATOR = "MissingOperator"
 const val UNPARSEABLE = "Unparseable"
@@ -42,6 +44,7 @@ const val CONSECUTIVE_NEGATE = "ConsecutiveNegate"
 const val CONSECUTIVE_UNARY = "ConsecutiveUnary"
 const val SEPARATOR_NOT_IN_FUNCTION = "SeparatorNotInFunction"
 const val EXPRESSION_DEPTH_EXCEEDED = "ExpressionDepthExceeded"
+const val CALC_DEPTH_EXCEEDED = "CalcDepthExceeded"
 const val MAX_TOKENS_EXCEEDED = "MaxTokensExceeded"
 const val DUPLICATE_ELSE ="DuplicateElse"
 const val NO_IF ="NoIf"

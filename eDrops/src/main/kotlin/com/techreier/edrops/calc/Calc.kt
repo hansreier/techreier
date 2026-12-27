@@ -13,11 +13,12 @@ import kotlin.reflect.KClass
 abstract class Calc<T: Any> {
     abstract val type: KClass<T>
     abstract val vars: MutableMap<OpI, T>
-    var customFunctions: Set<OpI> = emptySet()  //The use of set can be discussed here.
+    var customFunctions: Set<OpI> = emptySet()  //The use of immutable set can be discussed here.
     val printRows = mutableListOf<PrintRow>()
-    var customVariables: Set<OpI> = emptySet()
+    var customVariables: Set<OpI> = emptySet() //The use of immutable set can be discussed her
     val stack = ArrayDeque<Any>()
     val s = Op.entries.size
+    var depth = 0
     var decimalSeparator ='.'
     //Common operators for all calculators
     var operators: Set<OpI>  = setOf(
@@ -105,7 +106,7 @@ abstract class Calc<T: Any> {
                 throw CalcException(TOO_FEW_ARGUMENTS, operator.abbrev)
             }
 
-            if (operator !in operators) { //TODO ReierAsk wrong for user defined functions
+            if (operator !in operators) {
                 err(Scope.CALC, "Operator ${operator.abbrev} invalid for ${type.simpleName}.")
                 throw CalcException(INVALID_ARGUMENT, operator.abbrev)
             }

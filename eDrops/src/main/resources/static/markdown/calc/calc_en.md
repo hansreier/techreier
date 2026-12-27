@@ -3,7 +3,8 @@ HHow to calculate.
 The easiest way to get started is simply to press "Calculate" in the quadratic equation example.
 Under the question mark button, you will find an overview of available mathematical symbols, functions, constants, and predefined variables.
 
-- **Formulas:** You can have several. A variable is assigned a single result that can be used in subsequent formulas.
+- **Formulas:** E.g. `y = x^2 + sin(x) / 3`. A variable can be assigned a single result and used in subsequent formulas.
+- **Functions:** E.g. `f(x;y) = log10(x) * y`. Must be defined above where they are executed.
 - **Commands:** Are always at the top level of an expression. Always return a result. Can also control the flow.
 - **Variables:** Use the predefined variables (`res` shows the last result), or define your own before the equals sign.
 - **Separators:** Always use `;` between expressions and between function parameters.
@@ -30,8 +31,19 @@ Implicit multiplication is allowed in some common use cases.
 
 **Negative numbers cannot have a space after minus.**
 
-Tip: `select (x > 0 ; sin(x); cos(x));`
-The select function is how you achieve conditional calculations.
+**Tip:** Use `if` / `elseif` / `else` / `endif` for conditional logic:
+
+```text
+if (x > 0);
+  y = sin(x);
+elseif (x < 0);
+  y = cos(x);
+else;
+  y = 0;
+endif;
+```
+For simple inline calculations, you can also use the `select` function: `select(x > 0; sin(x); cos(x));`
+
 
 **Remember to end each statement with a semicolon.**
 
@@ -61,16 +73,16 @@ repeat;
 until(x >= 5);
 ```
 
-The example also shows some control flow commands. 
+The example also shows some control flow commands, including `repeat;` and `until(...)`.
 
 ### About the calculator
 
 Parts:
 - Preparse: Simple syntax checks and tokenization
-- Parse: Reordering tokens using a recursive parser into an instruction list for RPN, including a statement parser. 
+- Parse: Reordering tokens using a recursive parser into an instruction list for RPN, including a statement parser 
 - Calculate: Executing RPN calculations on the stack using the RPN instruction list
 - Variables: You can use floating-point variables in parsing and calculation
-- Board: A digital board where multiple expressions are calculated in sequence, including simple loops
+- Board: A digital board where multiple expressions are calculated in sequence, including custom functions and simple loops.
 - Results: Display of variables with calculated values from the board, and table view from print commands
 
 The parser returns a compiled list of tokens to be used for subsequent calculations.
