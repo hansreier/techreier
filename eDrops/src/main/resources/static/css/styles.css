@@ -977,10 +977,17 @@ a.dropdown-item:hover {
     height: 18rem;
     min-height: 6rem;
     font-family: monospace;
-    font-size: 1rem;
-    line-height: 1.4;
+    font-size: 0.95rem;
+    line-height: 1.25;
     box-sizing: border-box;
     resize: vertical;
+}
+
+@media (max-width: 550px) {
+    #calcInput {
+        font-size: 0.85rem;
+        line-height: 1.15;
+    }
 }
 
 #calcResult {
