@@ -1,4 +1,4 @@
-HHow to calculate.
+How to calculate.
 
 The easiest way to get started is simply to press "Calculate" in the quadratic equation example.
 Under the question mark button, you will find an overview of available mathematical symbols, functions, constants, and predefined variables.
