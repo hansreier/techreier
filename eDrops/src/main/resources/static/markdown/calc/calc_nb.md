@@ -33,7 +33,7 @@ Implisitt multiplikasjon er tillatt i noen vanlige tilfeller.
 
 **Tips:** Bruk `if` / `elseif` / `else` / `endif` for betinget logikk:
 
-```text
+```
 if(x > 0);
   y = sin(x);
 elseif(x < 0);
@@ -50,7 +50,7 @@ For enkle inline-beregninger kan du også bruke `select`-funksjonen: `select(x >
 Uten semikolon tolkes separate uttrykk som ett samlet uttrykk.
 Trigonometriske funksjoner bruker radianer som standard, men kan settes til grader med `radians`-variabelen.
 
-```text
+```
 radians = false;
 sin(90)
 ```
@@ -59,20 +59,23 @@ Uten semikolonet tolkes dette som `radians = false * sin(90)`,
 noe som tilordner 0 (false) til `radians` i stedet for å beregne `sin(90)` i grader.
 
 Tabellvisning på skjerm (Se også mal for bil bremselengde):
-```text
-x = 0;
+```
+x {m} = 0;
 print("x";"y";"note");
 repeat;
-   x=x+1;
-   y=x^2;
-   if (y > 10);
-      print(x;y;"large");
-   else;
-      print(x;y;"small");
-   endif;
+    x = x + 1;
+    y {m^2} = x^2;
+    if (y > 10);
+        print(x;y;"large");
+    else;
+        print(x;y;"small");
+    endif;
 until(x >= 5);
 ```
-Eksemplet viser også noen kontrollflyt-kommandoer, inkludert `repeat` og `until`.
+
+Eksemplet viser også noen kontrollflyt-kommandoer, inkludert `repeat` og `until(...)`.
+Merk at du kan legge til en måleenhet første gang du definerer en variabel.
+Dette er ikke brukt i beregninger, men bare når resultatet skrives ut. 
 
 ### Om kalkulatoren
 

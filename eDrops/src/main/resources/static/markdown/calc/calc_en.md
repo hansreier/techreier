@@ -33,7 +33,7 @@ Implicit multiplication is allowed in some common use cases.
 
 **Tip:** Use `if` / `elseif` / `else` / `endif` for conditional logic:
 
-```text
+```
 if (x > 0);
   y = sin(x);
 elseif (x < 0);
@@ -60,11 +60,11 @@ which assigns 0 (false) to radians instead of calculating sin(90) in degrees.
 
 Table view on screen (See also the braking distance template):
 ```
-x {Nkr} = 0;
+x {m} = 0;
 print("x";"y";"note");
 repeat;
-   x=x+1;
-   y=x^2;
+   x = x + 1;
+   y {m^2} = x^2;
    if (y > 10);
       print(x;y;"large");
    else;
@@ -74,6 +74,8 @@ until(x >= 5);
 ```
 
 The example also shows some control flow commands, including `repeat;` and `until(...)`.
+Remark that the first time a variable is defined, a unit can be assigned to it. 
+This is not used in calculations, but only when printing the results.
 
 ### About the calculator
 
