@@ -63,8 +63,8 @@ enum class Op(
     POW10("pow10", 1, 1 ),
     HYP("hyp", 2, 1),
     GYP("gyp", 2, 1),
-    E("e", 0, 1),
-    C0( "c0",0,1),
+    EULER("euler", 0, 1),
+    C0( "c0",0,1, PRIOR_FUNCTION,"m/s"),
     PI("pi", 0, 1),
     G("g", 0, 1, PRIOR_FUNCTION, "m/s^2"),
     FALSE("false",   0,  1),
@@ -107,7 +107,7 @@ enum class Op(
         val parenthesis = setOf(LEFTP, RIGHTP)
         val variables = setOf(G, RES, RADIANS)
         val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE, UNTIL, REPEAT, PRINT) //not unique list
-        val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT, ENDIF, ELSE, BREAK, G) // Functions without arguments is considered as a quasi-constant
+        val constants = setOf(PI, EULER, C0, TRUE, FALSE, RANDOM, REPEAT, ENDIF, ELSE, BREAK, G) // Functions without arguments is considered as a quasi-constant
         val controls = setOf(REPEAT, PRINT,  UNTIL, IF, ELSE, ELSEIF, ENDIF, BREAK, DECIMALS)
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,

@@ -51,7 +51,7 @@ class CalcDouble : Calc<Double>() {
         operators += setOf(
             Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS,
             Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2, Op.SQRT,
-            Op.E, Op.PI, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM,
+            Op.EULER, Op.PI, Op.C0, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM,
             Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT, Op.DECIMALS
         )
 
@@ -334,6 +334,14 @@ class CalcDouble : Calc<Double>() {
                 r.add(PI)
             }
 
+            Op.EULER -> {
+                r.add(E)
+            }
+
+            Op.C0 -> {
+                r.add(299792458.0)
+            }
+
             Op.TRUE, Op.ELSE, Op.REPEAT, Op.ENDIF, Op.BREAK -> {
                 r.add(TRUE)
             }
@@ -384,9 +392,6 @@ class CalcDouble : Calc<Double>() {
                 r.add(TRUE)
             }
 
-            Op.E -> {
-                r.add(E)
-            }
             Op.RANDOM -> {
                 r.add(Random.nextDouble())
             }

@@ -44,7 +44,7 @@ class PreparseTest : TestBase() {
 
     @Test
     fun longExpressionTest() {
-        val input = "(( ( (res ^ 2) + (pi ^ 2) ) / ( (res - pi) ^ 2 + 1 ) ) * ( (e) - (1) ) ) + ( ( (2.5) * res ) / ( pi ) )"
+        val input = "(( ( (res ^ 2) + (pi ^ 2) ) / ( (res - pi) ^ 2 + 1 ) ) * ( (euler) - (1) ) ) + ( ( (2.5) * res ) / ( pi ) )"
         assertPreparse(
             tokens(Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.RES, Op.POW, 2.0, Op.RIGHTP, Op.ADD, Op.LEFTP),
             calc, input, 10
