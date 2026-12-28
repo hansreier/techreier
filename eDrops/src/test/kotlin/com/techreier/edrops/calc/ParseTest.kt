@@ -245,7 +245,7 @@ class ParseTest {
 
     @Test
     fun crossedNestingTest() {
-        val input = "repeat; if (x > 0); until (x > 5); endif"
+        val input = "x = 2; repeat; if (x > 0); until (x > 5); endif"
 
         val expr = MultiExpr(calc, input)
         val e = assertThrows<ParseException> { expr.parse() }
@@ -254,7 +254,7 @@ class ParseTest {
 
     @Test
     fun crossedNestingReverseTest() {
-        val input = "if (x > 0); repeat; x = x + 1; endif; until (x > 5)"
+        val input = "x = 2; if (x > 0); repeat; x = x + 1; endif; until (x > 5)"
 
         val expr = MultiExpr(calc, input)
         val e = assertThrows<ParseException> { expr.parse() }
@@ -320,7 +320,7 @@ class ParseTest {
 
     @Test
     fun missingRepeatForUntilTest() {
-        val input = "until(x > 5)"
+        val input = "x=0;until(x > 5)"
 
         val expr = MultiExpr(calc, input)
         val e = assertThrows<ParseException> { expr.parse() }
@@ -329,7 +329,7 @@ class ParseTest {
 
     @Test
     fun missingEndifTest() {
-        val input = "if (x > 0); x = 1;"
+        val input = "x = -1; if (x > 0); x = 1;"
 
         val expr = MultiExpr(calc, input)
         val e = assertThrows<ParseException> { expr.parse() }
@@ -347,7 +347,7 @@ class ParseTest {
 
     @Test
     fun missingIfForElseifTest() {
-        val input = "elseif (x > 0); x = 1; endif"
+        val input = "x = 0; elseif (x > 0); x = 1; endif"
 
         val expr = MultiExpr(calc, input)
         val e = assertThrows<ParseException> { expr.parse() }

@@ -1,6 +1,5 @@
 package com.techreier.edrops.calc
 
-import com.techreier.edrops.config.logger
 import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.util.Trace.debug
 import com.techreier.edrops.util.Trace.level
@@ -43,8 +42,8 @@ class ExprCommandTest {
             print("x";x;"y";y)
         """.trimIndent()
         val expr = Expr(calc, input)
-        expr[Op.X] = 4.0
-        expr[Op.Y] = 3.0
+        expr["x"] = 4.0
+        expr["y"] = 3.0
         expr.parse()
         expr.calculate()
         val singleResult = expr.result()
@@ -62,7 +61,7 @@ class ExprCommandTest {
     fun untilTest() {
         val input = "until(x < 3)"
         val expr = Expr(calc, input)
-        expr[Op.X] = 4.0
+        expr["x"] = 4.0
         expr.parse()
         expr.calculate()
         val singleResult = expr.result()
@@ -102,9 +101,10 @@ class ExprCommandTest {
     )
     fun wrongNoOfArgumentsTest(input: String) {
         val expr = Expr(calc, input)
+        expr["x"] = 0.0
+        expr["y"] = 0.0
         val e = assertThrows<ParseException> {
             expr.parse()
-            logger.info("Reier")
         }
         assertEquals(WRONG_ARGUMENT_COUNT, e.parseError.key)
     }
@@ -113,7 +113,7 @@ class ExprCommandTest {
     fun ifTest() {
         val input = "if (x < 3)"
         val expr = Expr(calc, input)
-        expr[Op.X] = 2.0
+        expr["x"] = 2.0
         expr.parse()
         expr.calculate()
         val singleResult = expr.result()
@@ -126,7 +126,7 @@ class ExprCommandTest {
     fun elseIfTest() {
         val input = "elseif (x < 3)"
         val expr = Expr(calc, input)
-        expr[Op.X] = 4.0
+        expr["x"] = 4.0
         expr.parse()
         expr.calculate()
         val singleResult = expr.result()

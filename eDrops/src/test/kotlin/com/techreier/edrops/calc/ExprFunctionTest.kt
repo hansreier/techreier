@@ -76,7 +76,7 @@ class ExprFunctionTest {
     @Test
     fun doubleXFunctionTest() {
         val input = "hyp(x  ; x)"
-        calc[Op.X] = 2.0
+        calc["x"] = 2.0
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
@@ -88,8 +88,8 @@ class ExprFunctionTest {
 
     @Test
     fun twoArgumentFunctionRightOrderTest() {
-        calc[Op.X] = 4.0
-        calc[Op.Y] = 3.0
+        calc["x"] = 4.0
+        calc["y"] = 3.0
         val input = "gyp( x ; y )"
         val expr = Expr(calc, input)
         expr.parse()
@@ -102,8 +102,8 @@ class ExprFunctionTest {
 
     @Test
     fun twoArgumentFunctionWrongOrderTest() {
-        calc[Op.X] = 3.0
-        calc[Op.Y] = 4.0
+        calc["x"] = 3.0
+        calc["y"] = 4.0
         val input = "gyp(x;y)"
         val expr = Expr(calc, input)
         expr.parse()
@@ -128,7 +128,7 @@ class ExprFunctionTest {
 
     @Test
     fun functionInFunctionTest() {
-        calc[Op.X] = 90.0
+        calc["x"] = 90.0
         val input = "ln(sin(x))"
         val expr = Expr(calc, input)
         expr.parse()
@@ -153,18 +153,18 @@ class ExprFunctionTest {
 
     @Test
     fun calculateSeriesTest() {
-        val input = "sin(x)"
+        val input = "sin(res)"
         val expr = Expr(calc, input)
         debug("calculating with x1")
         expr.parse()
-        calc[Op.X] = 0.0
+        calc[Op.RES] = 0.0
         expr.calculate()
         val result1 = expr.result()
         assertNotNull(result1)
         assertEquals(0.0, result1, 1e-8, "calculating: " + input)
 
         debug("calculating with x2")
-        calc[Op.X] = 90.0
+        calc[Op.RES] = 90.0
         expr.calculate()
         val result2 = expr.result()
         assertNotNull(result2)
@@ -205,8 +205,8 @@ class ExprFunctionTest {
     fun basicAndFunctionTest() {
         val input = "sin(x) + cos(x - 90)"
         val expr = Expr(calc, input)
-        expr[Op.X] = 90.0
-        expr[Op.Y] = 90.0
+        expr["x"] = 90.0
+        expr["y"] = 90.0
         expr.parse()
         expr.calculate()
         val result = expr.result()
@@ -217,8 +217,8 @@ class ExprFunctionTest {
     @Test
     fun negateFunctionTest() {
         val expr = Expr(calc, "-sin(x) + cos(y)")
-        expr[Op.X] = 90.0
-        expr[Op.Y] = 0.0
+        expr["x"] = 90.0
+        expr["y"] = 0.0
         expr.parse()
         expr.calculate()
         assertEquals(0.0, expr.result())

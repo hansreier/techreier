@@ -40,9 +40,9 @@ class MultiExprTest {
         expr.parse()
         expr.calculate()
 
-        assertEquals(5.0, expr[Op.X])
-        assertEquals(15.0, expr[Op.Y])
-        assertEquals(20.0, expr[Op.Z])
+        assertEquals(5.0, expr["x"])
+        assertEquals(15.0, expr["y"])
+        assertEquals(20.0, expr["z"])
     }
 
     @Test
@@ -57,12 +57,12 @@ class MultiExprTest {
         expr.parse()
         expr.calculate()
 
-        assertEquals(1.0, expr[Op.X])
+        assertEquals(1.0, expr["x"])
     }
 
     @Test
     fun uninitializedVariableTest() { // Fails on calculate, not parse
-        val input = "sin(x)"
+        val input = "sin(res)"
         val expr = MultiExpr(calc, input)
         expr.parse()
         val e = assertThrows<CalcException> { expr.calculate() }
@@ -71,7 +71,6 @@ class MultiExprTest {
 
     @Test
     fun unknownKeyWordTest() { // Fails on calculate, not parse
-
         val input = "sin(æ)"
         val expr = MultiExpr(calc, input)
         val e = assertThrows<ParseException> { expr.parse() }
@@ -94,7 +93,7 @@ class MultiExprTest {
         expr.parse()
         expr.calculate()
 
-        assertEquals(36.0, expr[Op.X])
+        assertEquals(36.0, expr["x"])
     }
 
     @Test
@@ -156,12 +155,12 @@ class MultiExprTest {
 
         expr.parse()
         expr.calculate()
-        assertEquals(1.0, expr[Op.Y])
+        assertEquals(1.0, expr["y"])
         assertEquals(5.0, expr[VarOp("reier")])
         assertEquals(5.0, expr["reier"])
         assertEquals(8.0, expr[VarOp("hans")])
         assertEquals(8.0, expr["hans"])
-        assertEquals(14.0, expr[Op.Z])
+        assertEquals(14.0, expr["z"])
     }
 
     @Test
@@ -219,8 +218,8 @@ class MultiExprTest {
 
         do {
             expr.calculate()
-            trace(Scope.CALC,"x=${calc[Op.X]}, y=${calc[Op.Y]}")
-        } while (calc[Op.X] < 3)
+            trace(Scope.CALC,"x=${calc["x"]}, y=${calc["y"]}")
+        } while (calc["x"] < 3)
 
     }
 
@@ -232,8 +231,8 @@ class MultiExprTest {
         expr.parse()
         expr.calculate()
 
-        assertEquals(5.0, calc[Op.X])
-        assertEquals(7.0, calc[Op.Y])
+        assertEquals(5.0, calc["x"])
+        assertEquals(7.0, calc["y"])
         assertEquals(5.0, calc[Op.RES])
     }
 
@@ -260,8 +259,8 @@ class MultiExprTest {
         expr.parse()
         expr.calculate()
 
-        assertEquals(3.0, expr[Op.X])
-        assertEquals(18.0, expr[Op.Y])
+        assertEquals(3.0, expr["x"])
+        assertEquals(18.0, expr["y"])
         assertEquals(11.0, expr["y2"])
     }
 
@@ -286,7 +285,7 @@ class MultiExprTest {
     @Test
     fun nameCollisionTest() {
 
-        val input = "x(x) = x^2; x=5; x(x)"
+        val input = "x=1;x(x) = x^2; x=5; x(x)"
         val expr = MultiExpr(calc, input)
         val e = assertThrows<ParseException> {expr.parse()}
 
@@ -366,8 +365,8 @@ class MultiExprTest {
         expr.parse()
         expr.calculate()
 
-        assertEquals(3.0, expr[Op.X])
-        assertEquals(81.0, expr[Op.Y]) // f(f(3)) = f(9) = 81
+        assertEquals(3.0, expr["x"])
+        assertEquals(81.0, expr["y"]) // f(f(3)) = f(9) = 81
     }
 
     @Test

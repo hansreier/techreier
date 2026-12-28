@@ -29,7 +29,7 @@ class ExprVariableTest {
         expr["x"] =90.0
         val x = expr["x"]
         assertEquals(90.0, x)
-        expr[Op.X] = 90.0
+        expr["x"] = 90.0
         expr.parse()
         expr.calculate()
         val singleResult = expr.result()
@@ -40,7 +40,7 @@ class ExprVariableTest {
     fun happySingleVariableTest() {
         val input = "x"
         val expr = Expr(calc, input)
-        expr[Op.X] = 90.0
+        expr["x"] = 90.0
         expr.parse()
         expr.calculate()
         val singleResult = expr.result()
@@ -49,9 +49,7 @@ class ExprVariableTest {
 
     @Test
     fun notExistingVariableTest() {
-        calc[Op.ADD] = 90.0
-        calc[Op.SIN] = 90.0
-        val input = "sin(x)"
+        val input = "sin(res)"
         val expr = Expr(calc, input)
         expr.parse()
         val e = assertThrows<CalcException> { expr.calculate() }
@@ -60,8 +58,8 @@ class ExprVariableTest {
 
     @Test
     fun operatorsSameLevelTest() {
-        calc[Op.X] = 8.0
-        calc[Op.Y] = 6.0
+        calc["x"] = 8.0
+        calc["y"] = 6.0
         val input = "3 + x - y - 3"
         val expr = Expr(calc, input)
         expr.parse()
@@ -71,9 +69,9 @@ class ExprVariableTest {
 
     @Test
     fun repeatedAddTest() {
-        calc[Op.X] = 8.0
-        calc[Op.Y] = 6.0
-        calc[Op.Z] = 4.0
+        calc["x"] = 8.0
+        calc["y"] = 6.0
+        calc["z"] = 4.0
         val input = "x + y + z"
         val expr = Expr(calc, input)
         expr.parse()
@@ -87,7 +85,9 @@ class ExprVariableTest {
         val x = 3.0
         val y = 6.0
         val z = 5.0
-        calc.setAll(mapOf(Op.X to x, Op.Y to y, Op.Z to z))
+        calc["x"] = x
+        calc["y"] = y
+        calc["z"] = z
 
         val input = "(( ( (x ^ 2) + (y ^ 2) ) / ( (x - y) ^ 2 + 1 ) ) * ( (z) - (1) ) ) + ( ( (2.5) * x ) / ( y ) )"
 
@@ -106,9 +106,8 @@ class ExprVariableTest {
 
     @Test
     fun simplePowerTest() {
-        val x = 2.0
-        val y = 3.0
-        calc.setAll(mapOf(Op.X to x, Op.Y to y))
+        calc["x"] = 2.0
+        calc["y"] = 3.0
 
         val input = "x^y"
 
@@ -120,13 +119,14 @@ class ExprVariableTest {
 
     @Test
     fun powerPriorityTest() {
-        val x = 2.0
-        val y = 3.0
-        val z = 1.0
+
         val input = "x^y^z"
 
         val expr = Expr(calc, input)
-        expr.setAll(mapOf(Op.X to x, Op.Y to y, Op.Z to z))
+        expr["x"] = 2.0
+        expr["y"] = 3.0
+        expr["z"] = 1.0
+
         expr.parse()
         expr.calculate()
         assertEquals(8.0, expr.result() )
@@ -134,13 +134,13 @@ class ExprVariableTest {
 
     @Test
     fun powerPriorityTest2() {
-        val x = 2.0
-        val y = 3.0
-        val z = 1.0
+
         val input = "x^(y - 1*2)^z"
 
         val expr = Expr(calc, input)
-        expr.setAll(mapOf(Op.X to x, Op.Y to y, Op.Z to z))
+        expr["x"] = 2.0
+        expr["y"] = 3.0
+        expr["z"] = 1.0
         expr.parse()
         expr.calculate()
         assertEquals(2.0, expr.result() )
@@ -148,13 +148,13 @@ class ExprVariableTest {
 
     @Test
     fun priorityTest3() {
-        val x = 5.0
-        val y = 2.0
-        val z = 3.0
+
         val input = "x + 2 * y^3^2 - 12 / z"
 
         val expr = Expr(calc, input)
-        expr.setAll(mapOf(Op.X to x, Op.Y to y, Op.Z to z))
+        expr["x"] = 5.0
+        expr["y"] = 2.0
+        expr["z"] = 3.0
         expr.parse()
         expr.calculate()
         assertEquals(1025.0, expr.result() )
@@ -164,7 +164,7 @@ class ExprVariableTest {
     fun negativeVariableTest() {
         val input = "-x"
         val expr = Expr(calc, input)
-        expr[Op.X] = 2.0
+        expr["x"] = 2.0
         expr.parse()
         expr.calculate()
         assertEquals(-2.0, expr.result(), 1e-9 )
@@ -174,8 +174,8 @@ class ExprVariableTest {
     fun multipleNegateAndSubtractTest() {
         val calc = CalcDouble()
         val expr = Expr(calc, "-x - -y")
-        expr[Op.X] = 10.0
-        expr[Op.Y] = 4.0
+        expr["x"] = 10.0
+        expr["y"] = 4.0
         expr.parse()
         expr.calculate()
         assertEquals(-6.0, expr.result())

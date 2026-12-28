@@ -22,7 +22,7 @@ class ParseArgumentsTest {
     fun oneArgumentNoParentheisTest() { // Input: A function as unary operator
         val tokens = listOf(
             OperatorToken(Op.NOT, 0),
-            OperatorToken(Op.X, 1),
+            OperatorToken(Op.RES, 1),
         )
         val range = Range(0, 1)
         val argumentInfo = parseArguments(range, tokens)

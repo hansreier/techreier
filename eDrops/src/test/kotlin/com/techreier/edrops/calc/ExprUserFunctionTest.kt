@@ -21,7 +21,7 @@ class ExprUserFunctionTest {
 
     @Test
     fun customFunctionTest() {
-        calc[Op.X] = 3.0
+        calc["x"] = 3.0
         val exprfx = Expr(calc,"x^2" )
         val exprgy = Expr(calc,"x^2" )
         val fx = CustomFunction("f(x)", 1,1,exprfx, calc)
@@ -38,6 +38,9 @@ class ExprUserFunctionTest {
 
     @Test
     fun nestedCustomFunctionSimulationTest() {
+
+        calc["x"] = 3.0
+
         val exprH = Expr(calc, "x + 1")
             exprH.parse()
         val exprG = Expr(calc, "x * 2")
@@ -45,14 +48,12 @@ class ExprUserFunctionTest {
         val exprF = Expr(calc, "x ^ 2")
             exprF.parse()
 
-        calc[Op.X] = 3.0
-
         // Simulate f(g(h(3))):
         exprH.calculate()
-        calc[Op.X] = calc.result() as Double
+        calc["x"] = calc.result() as Double
 
         exprG.calculate()
-        calc[Op.X] = calc.result() as Double
+        calc["x"] = calc.result() as Double
 
         exprF.calculate()
 
@@ -62,7 +63,7 @@ class ExprUserFunctionTest {
 
     @Test
     fun twpCustomFunctionsTest() {
-        calc[Op.X] = 3.0
+        calc["x"] = 3.0
         val exprfx = Expr(calc,"x^2" )
         val exprgy = Expr(calc,"x*2" )
         val fx = CustomFunction("f(x)", 1,1,exprfx, calc)
@@ -80,7 +81,7 @@ class ExprUserFunctionTest {
     @Test
     fun customFunctionStackFlowTest() {
         val calc = CalcDouble()
-        calc[Op.X] = 3.0
+        calc["x"] = 3.0
 
         val exprfx = Expr(calc,"x^2" )
         val exprgy = Expr(calc,"x + 1" )
@@ -118,9 +119,9 @@ class ExprUserFunctionTest {
     @Test
     fun customFunctionExprTest() {
         val calc = CalcDouble()
-        calc[Op.X] = 3.0
+        calc[Op.RES] = 3.0
 
-        val exprfx = Expr(calc, "x^2" )
+        val exprfx = Expr(calc, "res^2" )
         val fx = CustomFunction("f(x)", 1, 1, exprfx, calc)
         calc.setCustomFunction(fx)
         fx.expr.parse()
@@ -129,7 +130,7 @@ class ExprUserFunctionTest {
 
         val tokens = listOf(
             NumberToken(argument = 3.0, pos = 1),
-            OperatorToken(operator = Op.X, pos = 7, noArgs = 0),        // f argument
+            OperatorToken(operator = Op.RES, pos = 7, noArgs = 0),        // f argument
             OperatorToken(operator = fx, pos = 5, noArgs = 1),       // CustomFunction operator
             OperatorToken(operator = Op.ADD, pos = 3, noArgs = 2),
             NumberToken(argument = 3.0, pos = 10),

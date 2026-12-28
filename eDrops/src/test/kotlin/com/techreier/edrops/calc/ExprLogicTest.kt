@@ -24,7 +24,7 @@ class ExprLogicTest {
     fun selectTrueFalseTest() {
         val input = "select(select(x; true; false) ;false ;true)"
         val expr = Expr(calc, input)
-        expr[Op.X] = TRUE
+        expr["x"] = TRUE
         expr.parse()
         expr.calculate()
         assertEquals(FALSE, expr.result(), 1e-9)
@@ -222,7 +222,7 @@ class ExprLogicTest {
     @Test
     fun notTest() {
         val expr = Expr(calc, "!(!x)")
-        expr[Op.X] = TRUE
+        expr["x"] = TRUE
         expr.parse()
         expr.calculate()
         assertEquals(TRUE , calc.result())
@@ -231,7 +231,7 @@ class ExprLogicTest {
     @Test
     fun notAdvancedTest() {
         val expr = Expr(calc, "!x + 5")
-        expr[Op.X] = TRUE
+        expr["x"] = TRUE
         expr.parse()
         expr.calculate()
         assertEquals(5.0 , calc.result())
@@ -240,7 +240,7 @@ class ExprLogicTest {
     @Test
     fun notAtEndTest() {
         val expr = Expr(calc, " 3 !")
-        expr[Op.X] = TRUE
+        expr["x"] = TRUE
         val e = assertThrows(ParseException::class.java) { expr.parse() }
         assertEquals(MISSING_ARGUMENTS , e.parseError.key)
     }
@@ -262,7 +262,7 @@ class ExprLogicTest {
     fun mixedDoubleAndBooleanTest() {
         val input = "sin(x) && true"
         val expr = Expr(calc, input)
-        expr[Op.X] = 90.0
+        expr["x"] = 90.0
         expr.parse()
         expr.calculate()
         assertEquals(TRUE, expr.result())

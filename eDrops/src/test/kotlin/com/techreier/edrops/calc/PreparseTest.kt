@@ -20,8 +20,8 @@ class PreparseTest : TestBase() {
 
     @Test
     fun happyTest() {
-        val input = "3.0(x)+y"
-        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.LEFTP, Op.X, Op.RIGHTP, Op.ADD, Op.Y), calc, input)
+        val input = "3.0(res)+pi"
+        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.LEFTP, Op.RES, Op.RIGHTP, Op.ADD, Op.PI), calc, input)
     }
 
     @Test
@@ -44,36 +44,36 @@ class PreparseTest : TestBase() {
 
     @Test
     fun longExpressionTest() {
-        val input = "(( ( (x ^ 2) + (y ^ 2) ) / ( (x - y) ^ 2 + 1 ) ) * ( (z) - (1) ) ) + ( ( (2.5) * x ) / ( y ) )"
+        val input = "(( ( (res ^ 2) + (pi ^ 2) ) / ( (res - pi) ^ 2 + 1 ) ) * ( (e) - (1) ) ) + ( ( (2.5) * res ) / ( pi ) )"
         assertPreparse(
-            tokens(Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.X, Op.POW, 2.0, Op.RIGHTP, Op.ADD, Op.LEFTP),
+            tokens(Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.LEFTP, Op.RES, Op.POW, 2.0, Op.RIGHTP, Op.ADD, Op.LEFTP),
             calc, input, 10
         )
     }
 
     @Test
     fun leftParenthesisFailsTest() {
-        val input = "( sin(x) + cos((y)"
+        val input = "( sin(res) + cos((pi)"
         assertPreparseFails(TOO_MANY_LEFT_PARENTHESIS, calc, input)
     }
 
     @Test
     fun rightParenthesisFailsTest() {
-        val input = "sin(x)) + cos(y)"
+        val input = "sin(res)) + cos(pi)"
         assertPreparseFails(TOO_MANY_RIGHT_PARENTHESIS, calc, input)
     }
 
     @Test
     fun doubleParenthesisOKTest() {
-        val input = "sin((x))"
-        assertPreparse(tokens(Op.SIN, Op.LEFTP, Op.LEFTP, Op.X, Op.RIGHTP, Op.RIGHTP), calc, input)
+        val input = "sin((res))"
+        assertPreparse(tokens(Op.SIN, Op.LEFTP, Op.LEFTP, Op.RES, Op.RIGHTP, Op.RIGHTP), calc, input)
     }
 
     @Test
     fun doubleParenthesis2OKTest() {
-        val input = "hyp((x;y))"
-        assertPreparse(tokens(Op.HYP, Op.LEFTP, Op.LEFTP, Op.X, Op.SEPARATOR,
-            Op.Y, Op.RIGHTP, Op.RIGHTP), calc, input)
+        val input = "hyp((res;pi))"
+        assertPreparse(tokens(Op.HYP, Op.LEFTP, Op.LEFTP, Op.RES, Op.SEPARATOR,
+            Op.PI, Op.RIGHTP, Op.RIGHTP), calc, input)
     }
 
     @Test
@@ -84,8 +84,8 @@ class PreparseTest : TestBase() {
 
     @Test
     fun subtractFromVariableTest() {
-        val input = "x- 3"
-        assertPreparse(tokens(Op.X, Op.SUBTRACT, 3), calc, input)
+        val input = "res- 3"
+        assertPreparse(tokens(Op.RES, Op.SUBTRACT, 3), calc, input)
     }
 
     @Test
@@ -96,8 +96,8 @@ class PreparseTest : TestBase() {
 
     @Test
     fun subtractVariableFromConstantTest() {
-        val input = "pi- x"
-        assertPreparse(tokens(Op.PI, Op.SUBTRACT, Op.X), calc, input)
+        val input = "pi- res"
+        assertPreparse(tokens(Op.PI, Op.SUBTRACT, Op.RES), calc, input)
     }
 
 
@@ -134,35 +134,35 @@ class PreparseTest : TestBase() {
 
     @Test
     fun varVarOKTest() {
-        val input = "x y"
-        assertPreparse(tokens(Op.X, Op.MULTIPLY, Op.Y), calc, input)
+        val input = "res pi"
+        assertPreparse(tokens(Op.RES, Op.MULTIPLY, Op.PI), calc, input)
     }
 
     @Test
     fun numberVarOKTest() {
-        val input = "3 x"
-        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.X), calc, input)
+        val input = "3 res"
+        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.RES), calc, input)
     }
 
     @Test
     fun numberVariableExponentialOKTest() {
-        val input = "3x^4"
-        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.X, Op.POW, 4.0), calc, input)
+        val input = "3res^4"
+        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.RES, Op.POW, 4.0), calc, input)
     }
 
     @Test
     fun numberLeftParenthesisOKTest() {
-        val input = "3(x+5)"
-        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.LEFTP, Op.X, Op.ADD, 5.0, Op.RIGHTP), calc, input)
+        val input = "3(res+5)"
+        assertPreparse(tokens(3.0, Op.MULTIPLY, Op.LEFTP, Op.RES, Op.ADD, 5.0, Op.RIGHTP), calc, input)
     }
 
     @Test
     fun followingParenthesisOKTest() {
-        val input = "(x + 5)(x - 3)"
+        val input = "(res + 5)(res - 3)"
         assertPreparse(
             tokens(
-                Op.LEFTP, Op.X, Op.ADD, 5.0, Op.RIGHTP, Op.MULTIPLY,
-                Op.LEFTP, Op.X, Op.SUBTRACT, 3.0, Op.RIGHTP
+                Op.LEFTP, Op.RES, Op.ADD, 5.0, Op.RIGHTP, Op.MULTIPLY,
+                Op.LEFTP, Op.RES, Op.SUBTRACT, 3.0, Op.RIGHTP
             ), calc, input
         )
     }
@@ -193,14 +193,14 @@ class PreparseTest : TestBase() {
 
     @Test
     fun negateTest() {
-        val input = "-x"
-        assertPreparse(tokens(Op.NEGATE, Op.X), calc, input)
+        val input = "-res"
+        assertPreparse(tokens(Op.NEGATE, Op.RES), calc, input)
     }
 
     @Test
     fun negateTest2() {
-        val input = "- x"
-        assertPreparse(tokens(Op.NEGATE, Op.X), calc, input)
+        val input = "- res"
+        assertPreparse(tokens(Op.NEGATE, Op.RES), calc, input)
     }
 
     @Test
@@ -213,7 +213,7 @@ class PreparseTest : TestBase() {
     @ValueSource(
         strings = [
             "5-3",
-            "x 3",
+            "res 3",
             "3 * 3..2",
             "hyp(3 4)"
         ]
@@ -274,8 +274,8 @@ class PreparseTest : TestBase() {
 
     @Test
     fun separatorBeforeMinusTest() {
-        val input = "hyp(x; -5)"
-        assertPreparse(tokens(Op.HYP, Op.LEFTP, Op.X, Op.SEPARATOR, -5, Op.RIGHTP), calc, input)
+        val input = "hyp(res; -5)"
+        assertPreparse(tokens(Op.HYP, Op.LEFTP, Op.RES, Op.SEPARATOR, -5, Op.RIGHTP), calc, input)
     }
 
     @Test
@@ -287,17 +287,17 @@ class PreparseTest : TestBase() {
     @Test
     fun printTest() {
         val input = """
-            print("x";x;"y";y)
+            print("res";res;"radians";radians)
         """.trimIndent()
-        assertPreparse(tokens(Op.PRINT, Op.LEFTP,  "x",
-            Op.SEPARATOR, Op.X,
-            Op.SEPARATOR, "y", Op.SEPARATOR, Op.Y, Op.RIGHTP), calc, input)
+        assertPreparse(tokens(Op.PRINT, Op.LEFTP,  "res",
+            Op.SEPARATOR, Op.RES,
+            Op.SEPARATOR, "radians", Op.SEPARATOR, Op.RADIANS, Op.RIGHTP), calc, input)
     }
 
     @Test
     fun untilTest() {
-        val input = "until(x<3)"
-        assertPreparse(tokens(Op.UNTIL, Op.LEFTP, Op.X, Op.LT, 3, Op.RIGHTP), calc, input)
+        val input = "until(res<3)"
+        assertPreparse(tokens(Op.UNTIL, Op.LEFTP, Op.RES, Op.LT, 3, Op.RIGHTP), calc, input)
 
     }
 
@@ -309,8 +309,8 @@ class PreparseTest : TestBase() {
 
     @Test
     fun ifTest() {
-        val input = "if (x<3)"
-        assertPreparse(tokens(Op.IF, Op.LEFTP, Op.X, Op.LT, 3, Op.RIGHTP), calc, input)
+        val input = "if (res<3)"
+        assertPreparse(tokens(Op.IF, Op.LEFTP, Op.RES, Op.LT, 3, Op.RIGHTP), calc, input)
 
     }
 
@@ -322,8 +322,8 @@ class PreparseTest : TestBase() {
 
     @Test
     fun elseIfTest() {
-        val input = "elseIf ( x > 5)"
-        assertPreparse(tokens(Op.ELSEIF, Op.LEFTP, Op.X, Op.GT, 5, Op.RIGHTP), calc, input)
+        val input = "elseIf ( res > 5)"
+        assertPreparse(tokens(Op.ELSEIF, Op.LEFTP, Op.RES, Op.GT, 5, Op.RIGHTP), calc, input)
     }
 
     @Test
