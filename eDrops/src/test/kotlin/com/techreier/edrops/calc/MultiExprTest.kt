@@ -158,7 +158,9 @@ class MultiExprTest {
         expr.calculate()
         assertEquals(1.0, expr[Op.Y])
         assertEquals(5.0, expr[VarOp("reier")])
+        assertEquals(5.0, expr["reier"])
         assertEquals(8.0, expr[VarOp("hans")])
+        assertEquals(8.0, expr["hans"])
         assertEquals(14.0, expr[Op.Z])
     }
 

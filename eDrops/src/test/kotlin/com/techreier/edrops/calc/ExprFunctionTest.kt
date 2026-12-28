@@ -116,8 +116,8 @@ class ExprFunctionTest {
 
     @Test
     fun happyVariableTest() {
-        calc[Op.X] = 90.0
-        val input = "sin(x)"
+        calc[Op.RES] = 90.0
+        val input = "sin(res)"
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()

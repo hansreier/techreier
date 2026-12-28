@@ -23,6 +23,20 @@ class ExprVariableTest {
     }
 
     @Test
+    fun happyTest() {
+        val input = "x"
+        val expr = Expr(calc, input)
+        expr["x"] =90.0
+        val x = expr["x"]
+        assertEquals(90.0, x)
+        expr[Op.X] = 90.0
+        expr.parse()
+        expr.calculate()
+        val singleResult = expr.result()
+        assertEquals(90.0, singleResult, 1e-9)
+    }
+
+    @Test
     fun happySingleVariableTest() {
         val input = "x"
         val expr = Expr(calc, input)
@@ -170,9 +184,10 @@ class ExprVariableTest {
     @Test
     fun userDefinedVariableTest() {
         val calc = CalcDouble()
-        val expr = Expr(calc, "speed + 1")
+        val expr = Expr(calc, "speed + basespeed")
         val speed = VarOp("speed")
         calc.setCustomVariable(speed)
+        expr["basespeed"] = 1.0
         expr[speed] = 5.0
         expr.parse()
         expr.calculate()
@@ -180,13 +195,11 @@ class ExprVariableTest {
     }
 
     @Test
-    fun userDefinedVariableWithUnderscopeTest() {
+    fun userDefinedVariableWithUnderscoreTest() {
         level = TraceLevel.TRACE
         val calc = CalcDouble()
         val expr = Expr(calc, "speed_kmh + 1")
-        val speed_kmh = VarOp("speed_kmh")
-        calc.setCustomVariable(speed_kmh)
-        expr[speed_kmh] = 5.0
+        expr["speed_kmh"] = 5.0
         expr.parse()
         expr.calculate()
         assertEquals(6.0, expr.result())
@@ -197,9 +210,7 @@ class ExprVariableTest {
         level = TraceLevel.TRACE
         val calc = CalcDouble()
         val expr = Expr(calc, "speed|kmh + 1")
-        val speed_kmh = VarOp("speed@kmh")
-        calc.setCustomVariable(speed_kmh)
-        expr[speed_kmh] = 5.0
+        expr["speed@kmh"] = 5.0
         val e = assertThrows <ParseException> { expr.parse() }
         assertEquals(UNPARSEABLE, e.parseError.key)
     }

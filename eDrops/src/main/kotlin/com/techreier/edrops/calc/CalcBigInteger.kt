@@ -52,6 +52,13 @@ class CalcBigInteger : Calc<BigInteger>() {
         return get(op)
     }
 
+    override operator fun set(name: String, value: BigInteger) {
+        val op = vars.keys.find { it.abbrev == name }
+            ?: customVariables.find { it.abbrev == name }
+            ?: VarOp(name).also { customVariables + it }
+        set(op, value)
+    }
+
     override fun bool(value: Any): Boolean = when (value) {
         is Boolean -> value
         is BigInteger -> value == BigInteger.ONE

@@ -46,6 +46,8 @@ abstract class Calc<T: Any> {
 
     abstract operator fun get(name: String): T
 
+    abstract operator fun set(name: String, value: T)
+
     abstract fun bool(value: Any): Boolean
 
     abstract fun enter(number: Number)

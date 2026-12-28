@@ -23,6 +23,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
 
     fun value(value: Any): T = calc.value(value)
 
+    //Used for GraphController only
     fun variable(name: String ): Op? {
         singleVariable =  Op.operator(name, variables)
         return singleVariable
@@ -38,6 +39,10 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
 
     operator fun get(name: String): T {
         return calc[name]
+    }
+
+    operator fun set(name: String, value: T) {
+        calc[name] = value
     }
 
     fun bool(value: Any): Boolean = calc.bool(value)

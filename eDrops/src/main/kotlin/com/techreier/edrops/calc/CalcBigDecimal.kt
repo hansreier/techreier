@@ -54,6 +54,13 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         return get(op)
     }
 
+    override operator fun set(name: String, value: BigDecimal) {
+        val op = vars.keys.find { it.abbrev == name }
+            ?: customVariables.find { it.abbrev == name }
+            ?: VarOp(name).also { customVariables + it }
+        set(op, value)
+    }
+
     override fun bool(value: Any): Boolean = when (value) {
         is Boolean -> value
         is BigDecimal -> value.compareTo(BigDecimal.ONE) == 0
