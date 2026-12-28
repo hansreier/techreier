@@ -12,7 +12,7 @@ object FuncSolverBisection : IExpression {
     const val POS = 1
 
     val ABOUT_NB = """
-        Løser en likning på formen f(x) = 0 ved hjelp av halveringsmetoden (bisection).
+        Løser en likning på formen f(x) = 0 ved hjelp av halveringsmetoden (bisection).  
 
         - Endre uttrykket for **y** inni løkka for å løse en annen likning.
         - Juster startintervallet **xmin** og **xmax** slik at funksjonen skifter fortegn i intervallet.
@@ -20,7 +20,7 @@ object FuncSolverBisection : IExpression {
     """.trimIndent()
 
     val ABOUT_EN = """
-        Solves an equation of the form f(x) = 0 using the bisection method.
+        Solves an equation of the form f(x) = 0 using the bisection method.  
 
         - Change the expression for **y** inside the loop to solve a different equation.
         - Adjust the initial interval **xmin** and **xmax** so that the function changes sign within it.

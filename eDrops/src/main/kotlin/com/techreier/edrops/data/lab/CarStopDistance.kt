@@ -12,7 +12,7 @@ object CarStopDistance : IExpression {
     const val POS = 1
 
     val ABOUT_NB = """
-        Beregner reaksjonslengde, bremselengde og total stopplengde for en bil (i meter).  
+        Beregner reaksjonslengde, bremselengde og total stopplengde for en bil (i meter).   
 
         - Juster **speed**, **reaction_time** og **friction**.
         - Typisk friksjon: **0.8** (tørr asfalt), **0.5** (våt asfalt), **0.25** (snø) og **0.15** (is).

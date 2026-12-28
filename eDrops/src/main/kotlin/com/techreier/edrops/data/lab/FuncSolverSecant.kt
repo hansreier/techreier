@@ -12,19 +12,19 @@ object FuncSolverSecant : IExpression {
     const val POS = 1
 
     val ABOUT_NB = """
-        Løser en likning på formen f(x) = 0 ved hjelp av sekantmetoden.
+        Løser en likning på formen f(x) = 0 ved hjelp av sekantmetoden.  
 
-- Endre funksjonen for å løse en annen likning.
-- Juster de to startverdiene **xmin** og **xmax** nær der du forventer å finne roten.
-- Toleransen styres av betingelsen i **until(...)** (f.eks. **1e-6**).
+        - Endre funksjonen for å løse en annen likning.
+        - Juster de to startverdiene **xmin** og **xmax** nær der du forventer å finne roten.
+        - Toleransen styres av betingelsen i **until(...)** (f.eks. **1e-6**).
     """.trimIndent()
 
     val ABOUT_EN = """
-        Solves an equation of the form f(x) = 0 using the secant method.
+        Solves an equation of the form f(x) = 0 using the secant method.  
 
-- Change the function to solve a different equation.
-- Adjust the two starting values **xmin** and **xmax** close to where you expect the root to be.
-- Tolerance is controlled by the condition in **until(...)** (e.g. **1e-6**).
+        - Change the function to solve a different equation.
+        - Adjust the two starting values **xmin** and **xmax** close to where you expect the root to be.
+        - Tolerance is controlled by the condition in **until(...)** (e.g. **1e-6**).
     """.trimIndent()
 
     val EXPR = """
