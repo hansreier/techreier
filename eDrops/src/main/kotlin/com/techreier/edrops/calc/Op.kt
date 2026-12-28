@@ -20,6 +20,7 @@ enum class Op(
     override val noArgs: Int,
     override val noResults: Int,
     override var prior: Int,
+    override val unit: String = ""
 ) : OpI {
     GT(">", 2, 1, 6),
     LT("<", 2, 1, 6),
@@ -65,28 +66,16 @@ enum class Op(
     E("e", 0, 1),
     C0( "c0",0,1),
     PI("pi", 0, 1),
-    G("g", 0, 1),
+    G("g", 0, 1, PRIOR_FUNCTION, "m/s^2"),
     FALSE("false",   0,  1),
     TRUE("true",  0,  1),
     YX("yx", 2, 2, PRIOR_IGNORE_PARSE),
     RANDOM("random", 0, 1),
     REMOVE("remove", 1, 0, PRIOR_IGNORE_PARSE),
     DUMMY("dummy", 1, 0, PRIOR_IGNORE_PARSE),
-    DX("dx", 0,1 ),
-    T("t", 0, 1),
-    DT("dt", 0, 1),
     X("x", 0, 1),
     Y("y", 0, 1),
-    DY("dy", 0, 1),
     Z("z", 0, 1),
-    U("u", 0, 1),
-    V("v", 0, 1),
-    W("w", 0, 1),
-    M("m", 0, 1),
-    K("k", 0, 1),
-    P("p", 0, 1),
-    Q("q", 0, 1),
-    S("s", 0, 1),
     REPEAT("repeat",0,1, PRIOR_BOOLEAN),
     UNTIL("until", 1,1, PRIOR_BOOLEAN),
     IF("if", 1,1, PRIOR_BOOLEAN),
@@ -100,7 +89,7 @@ enum class Op(
     LEFTP("(", -1, 1, 1),
     RIGHTP(")", -1, 1, 1);
 
-    constructor(abbrev: String, noArgs: Int, noResults: Int) : this(abbrev, noArgs, noResults, DEFAULT_LEVEL)
+    constructor(abbrev: String, noArgs: Int, noResults: Int) : this(abbrev, noArgs, noResults, PRIOR_FUNCTION)
 
     fun noArgs(): Int = noArgs
     fun noResults(): Int = noResults
@@ -119,15 +108,14 @@ enum class Op(
         val basicOperators = setOf(ADD, SUBTRACT, MULTIPLY, DIVIDE, POW, SEPARATOR, GT, LT, GTE, LTE, EQ, NEQ, AND, OR)
         val unaryOperators = setOf(NEGATE, NOT)
         val parenthesis = setOf(LEFTP, RIGHTP)
-        val variables = setOf(G, T,  DT, X, DX, Y, DY, Z, U, V, W, M, K, P, Q, S, RES, RADIANS)
+        val variables = setOf(G, RES, RADIANS, X, Y, Z)
         val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE, UNTIL, REPEAT, PRINT) //not unique list
-        val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT, ENDIF, ELSE, BREAK) // Functions without arguments is considered as a quasi-constant
+        val constants = setOf(PI, E, C0, TRUE, FALSE, RANDOM, REPEAT, ENDIF, ELSE, BREAK, G) // Functions without arguments is considered as a quasi-constant
         val controls = setOf(REPEAT, PRINT,  UNTIL, IF, ELSE, ELSEIF, ENDIF, BREAK, DECIMALS)
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,
             POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT, UNTIL, IF, ELSEIF, PRINT, DECIMALS
         ) + unaryOperators
-        const val DEFAULT_LEVEL = 2
 
         fun operator(abbrev: String): Op? {
             for (o in entries) {

@@ -360,7 +360,7 @@ class CalcDouble : Calc<Double>() {
                     repeat(noArgs) {
                         val formatted = when (val a = arg.next()) {
                             is Double -> a.formatCompact(decimals, decimalSeparator)
-                            else -> a.toString()
+                            else -> resolveLabel(a.toString())
                         }
                         add(formatted)
                     }

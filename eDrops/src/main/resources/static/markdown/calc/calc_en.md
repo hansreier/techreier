@@ -60,7 +60,7 @@ which assigns 0 (false) to radians instead of calculating sin(90) in degrees.
 
 Table view on screen (See also the braking distance template):
 ```
-x = 0;
+x {Nkr} = 0;
 print("x";"y";"note");
 repeat;
    x=x+1;

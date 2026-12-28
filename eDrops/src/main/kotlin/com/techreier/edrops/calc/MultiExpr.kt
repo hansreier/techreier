@@ -1,9 +1,8 @@
 package com.techreier.edrops.calc
 
-import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.utils.errorIndicator
-import com.techreier.edrops.calc.utils.isValidName
 import com.techreier.edrops.calc.utils.maskComments
+import com.techreier.edrops.calc.utils.parseTarget
 import com.techreier.edrops.calc.utils.sanitize
 import com.techreier.edrops.calc.utils.splitMultiExpr
 import com.techreier.edrops.exceptions.CalcException
@@ -41,20 +40,18 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                             ParseError(ILLEGAL_LEFT_LENGTH, 0, rawVarPart)
                         )
                     }
+                    val (name, isFunction, unit)  = parseTarget(rawVarPart)
                     val parenStart = rawVarPart.indexOf('(')
-                    val isFunction = parenStart != -1 && rawVarPart.endsWith(")")
-                    val name = (if (isFunction) rawVarPart.substring(0, parenStart).trim() else rawVarPart).lowercase()
-
-                    if (!name.isValidName()) {
-                        throw ParseException(
-                            "Illegal definition name",
-                            ParseError(if (isFunction) ILLEGAL_FUNCTION_NAME else ILLEGAL_VARIABLE_NAME, -1, name)
-                        )
-                    }
+                    Trace.debug(Scope.PARSE,"rawvarpart=$rawVarPart name=$name isFunction=$isFunction unit=$unit")
                     val expr = Expr(calc, exprText)
                     val existingOp: OpI? = Op.entries.find { it.abbrev.equals(name, ignoreCase = true) }
                         ?: calc.customVariables.find { it.abbrev.equals(name, ignoreCase = true) }
                         ?: calc.customFunctions.find { it.abbrev.equals(name, ignoreCase = true) }
+                    existingOp?.let  {
+                        if (unit.isNotEmpty()) {
+                            throw ParseException("Unit exists", ParseError(UNIT_ALREADY_DEFINED, -1, name))
+                        }
+                    }
                     val targetOp = if (isFunction) {
                         if (existingOp != null) {
                             throw ParseException("Symbol exists", ParseError(USED_SYMBOL, -1, name))
@@ -68,13 +65,13 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                         }
                         val noArgs = params.size
                         Trace.info(Scope.PARSE, "new function: $name, noArgs: $noArgs")
-                        val newOp = CustomFunction(name, noArgs, 1, expr, calc)
+                        val newOp = CustomFunction(name, noArgs, 1,  expr,  calc)
                         calc.setCustomFunction(newOp)
                         newOp
                     } else {
                         if (existingOp == null) {
                             Trace.info(Scope.PARSE, "new variable: $name")
-                            val newOp = VarOp(name)
+                            val newOp = VarOp(abbrev = name, unit = unit)
                             calc.setCustomVariable(newOp)
                             newOp
                         } else if (existingOp.isVariable()) {
@@ -208,7 +205,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                 i++
                 continue
             }
-            Op.RES.prior = DEFAULT_LEVEL
+            Op.RES.prior = PRIOR_DEFAULT
 
             Trace.debug(Scope.CALC, "Expression: ${expr.expr}")
             try {

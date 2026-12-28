@@ -1,6 +1,5 @@
 package com.techreier.edrops.calc
 
-import com.techreier.edrops.calc.Op.Companion.DEFAULT_LEVEL
 import com.techreier.edrops.calc.Op.Companion.booleanOperators
 import com.techreier.edrops.calc.Op.Companion.variables
 import com.techreier.edrops.calc.utils.PrintRow
@@ -68,7 +67,7 @@ abstract class Calc<T: Any> {
         variable.prior = when {
             op in booleanOperators -> PRIOR_BOOLEAN
             op in (variables + customVariables) -> op.prior
-            else -> DEFAULT_LEVEL
+            else -> PRIOR_DEFAULT
         }
     }
 
@@ -157,6 +156,16 @@ abstract class Calc<T: Any> {
             val stack = stack.joinToString(separator = " ", prefix = "[", postfix = "]")
             val paddedOp = operation.padEnd(OPERATOR_TEXT_LOG_SIZE, ' ')
             Trace.trace(Scope.CALC,"$paddedOp$stack")
+    }
+
+    // Use entered text or if direct match on operator, operator name and unit
+    fun resolveLabel(label: String): String {
+        val variable = customVariables.find { it.abbrev.equals(label, ignoreCase = true) }
+        return if (variable != null && variable.unit.isNotEmpty()) {
+            "$label [${variable.unit}]"
+        } else {
+            label
+        }
     }
 
 }

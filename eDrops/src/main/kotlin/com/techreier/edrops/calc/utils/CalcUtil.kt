@@ -2,6 +2,8 @@ package com.techreier.edrops.calc.utils
 
 import com.techreier.edrops.calc.Calc
 import com.techreier.edrops.calc.CalcDouble
+import com.techreier.edrops.calc.ILLEGAL_FUNCTION_NAME
+import com.techreier.edrops.calc.ILLEGAL_VARIABLE_NAME
 import com.techreier.edrops.calc.Op
 import com.techreier.edrops.calc.OperatorToken
 import com.techreier.edrops.calc.PSEUDO_LETTERS
@@ -13,6 +15,7 @@ import com.techreier.edrops.calc.isLeftP
 import com.techreier.edrops.calc.isPow
 import com.techreier.edrops.calc.isRightP
 import com.techreier.edrops.calc.isVariable
+import com.techreier.edrops.exceptions.ParseException
 
 // Standard methods like ParseDouble, Scanner and NumberFormat and Regex all fails
 // Instructed AI agent, and it wrote it by hand like this, like I would have done it
@@ -58,7 +61,33 @@ fun parseDouble(expr: String?, pos: ParsePosition? = ParsePosition(0)): Double? 
     return result
 }
 
+//Parse the left side of an assignment
+fun parseTarget(rawVarPart: String): ParsedTarget {
+    val trimmed = rawVarPart.trim()
+    val parenStart = trimmed.indexOf('(')
+    val isFunction = parenStart != -1 && trimmed.endsWith(")")
 
+    if (isFunction) {
+        val name = trimmed.substring(0, parenStart).trim().lowercase()
+        if (!name.isValidName()) {
+            throw ParseException("Illegalname", ParseError(ILLEGAL_FUNCTION_NAME, -1, name))
+        }
+        return ParsedTarget(name = name, isFunction = true)
+    }
+
+    val unitStart = trimmed.indexOf('{')
+    val unitEnd = trimmed.indexOf('}')
+    val (name, unit) = if (unitStart != -1 && unitEnd > unitStart) {
+        trimmed.substring(0, unitStart).trim().lowercase() to trimmed.substring(unitStart + 1, unitEnd).trim()
+    } else {
+        trimmed.lowercase() to ""
+    }
+    if (!name.isValidName()) {
+            throw ParseException("Illegalname", ParseError(ILLEGAL_VARIABLE_NAME, -1, name))
+    }
+
+    return ParsedTarget(name = name, isFunction = false, unit = unit)
+}
 
 // Additional function for Double
 fun Calc<Double>.radians(enabled: Boolean): Calc<Double> {
@@ -198,6 +227,12 @@ data class Range(val min: Int, val max: Int) {
 data class ArgumentInfo(val range: Range, val nextPos: Int, val tokens: List<Token>, val push: Boolean)
 
 data class OperatorInfo(val endPos: Int, val push: Boolean)
+
+data class ParsedTarget(
+    val name: String,
+    val isFunction: Boolean,
+    val unit: String = ""
+)
 
 operator fun <T> ArrayList<T>.set(op: Op, value: T) {
     this[op.ordinal] = value

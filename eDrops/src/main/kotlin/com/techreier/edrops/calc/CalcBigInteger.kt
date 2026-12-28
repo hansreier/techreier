@@ -191,9 +191,9 @@ class CalcBigInteger : Calc<BigInteger>() {
                 r.add(arg.next() as BigInteger)
                 r.add(arg.next() as BigInteger)
             }
-            Op.X, Op.Y, Op.Z, Op.U, Op.V, Op.W -> {
+            in (variables + customVariables) -> {
                 val variable = vars[operator]
-                variable ?: throw (IllegalArgumentException("Unknown variable: ${operator.abbrev}"))
+                variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
                 r.add(variable)
             }
             else -> {

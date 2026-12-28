@@ -28,20 +28,20 @@ object CarStopDistance : IExpression {
     val EXPR = """
         decimals(1);
         
-        speed[kmh] = 30;
-        reaction_time[s] = 1.0;
+        speed {km/h} = 30;
+        reaction_time {s} = 1.0;
         friction = 0.25;
-        g[ms2] = 9.81;
-        print("speed (km/h)"; "stop distance (m)"; "brake distance (m)");
+        g = 9.81;
+        print("speed"; "stop_dist"; "brake_dist");
         
         repeat;
-            v[ms] = speed[kmh] / 3.6;
-            reaction_dist[m] = v[ms] * reaction_time[s];
-            brake_dist[m] = (v[ms]^2) / (2 * friction * g[ms2]);
-            stop_dist[m] = reaction_dist[m] + brake_dist[m];
-            print(speed[kmh]; stop_dist[m]; brake_dist[m]);
-            speed[kmh] = speed[kmh] + 10;
-        until(speed[kmh] > 120);    
+            v {m/s} = speed / 3.6;
+            reaction_dist {m} = v * reaction_time;
+            brake_dist {m} = (v^2) / (2 * friction * g);
+            stop_dist {m} = reaction_dist + brake_dist;
+            print(speed; stop_dist; brake_dist);
+            speed = speed + 10;
+        until(speed > 120);    
 """.trimIndent()
 
     override fun no() = Expression(timestamp, SEGMENT, POS, SUBJECT_NO, ABOUT_NB, EXPR, NB)

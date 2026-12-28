@@ -19,6 +19,7 @@ const val MAX_LEFT_LENGTH = 40
 const val TOO_MANY_VARIABLES ="TooManyVariables"
 const val TOO_MANY_FUNCTIONS ="TooManyFunctions"
 const val USED_SYMBOL = "UsedSymbol"
+const val UNIT_ALREADY_DEFINED = "UnitAlreadyDefined"
 const val ILLEGAL_VARIABLE_NAME = "IllegalVariableName"
 const val ILLEGAL_FUNCTION_NAME = "IllegalFunctionName"
 const val ILLEGAL_LEFT_LENGTH = "IllegalLeftLength"
@@ -74,6 +75,8 @@ const val DECIMAL_RANGE="DecimalRange"
 const val PRIOR_BOOLEAN = -1
 const val PRIOR_INTEGER = -2
 const val PRIOR_IGNORE_PARSE = -10
+const val PRIOR_FUNCTION = 2
+const val PRIOR_DEFAULT = 2
 
 //Symbols that are interpreted as ordinary letters (used for variables primarely)
 val PSEUDO_LETTERS = charArrayOf('_', '?','[',']', '@')
