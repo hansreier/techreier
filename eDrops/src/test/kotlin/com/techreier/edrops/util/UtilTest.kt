@@ -86,4 +86,17 @@ class UtilTest {
         assertNotNull(errorIndicator)
         assertEquals("navn == \"Ola\" +???", errorIndicator)
     }
+
+    @Test
+    fun traceTest() {
+        Trace.level = TraceLevel.DEBUG
+
+        val position = 55;
+        val errorIndicator="error at position 33"
+
+        Trace.info("Error position=$position errorIndicator=$errorIndicator")
+        Trace.info {"Error position=$position errorIndicator=$errorIndicator" }
+        Trace.info(Scope.PARSE) { "Error position=$position errorIndicator=$errorIndicator" }
+
+    }
 }

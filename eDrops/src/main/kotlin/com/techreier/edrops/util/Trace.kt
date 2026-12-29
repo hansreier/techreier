@@ -27,10 +27,10 @@ object Trace {
         startMark = TimeSource.Monotonic.markNow()
     }
 
-    private fun log(msgLevel: TraceLevel, label: String, scope: Scope, text: String?) {
+    fun log(msgLevel: TraceLevel, label: String, scope: Scope, text: String?) {
         if (level.weight >= msgLevel.weight) {
             val timePrefix = if (timestamp) {
-                val ms= startMark.elapsedNow().inWholeMicroseconds
+                val ms = startMark.elapsedNow().inWholeMicroseconds
                 "[${formatElapsed(ms)}] "
             } else {
                 ""
@@ -45,6 +45,33 @@ object Trace {
         return "${wholeMs.toString().padStart(4)}.$frac"
     }
 
+    // --- Nye inline-lambdaer (ingen strengbygging når nivået er av) ---
+    inline fun debug(msg: () -> Any?) = debug(Scope.DEFAULT, msg)
+    inline fun debug(scope: Scope, msg: () -> Any?) {
+        if (level.weight >= TraceLevel.DEBUG.weight) log(TraceLevel.DEBUG, "DEBUG", scope, msg().toString())
+    }
+
+    inline fun trace(msg: () -> Any?) = trace(Scope.DEFAULT, msg)
+    inline fun trace(scope: Scope, msg: () -> Any?) {
+        if (level.weight >= TraceLevel.TRACE.weight) log(TraceLevel.TRACE, "TRACE", scope, msg().toString())
+    }
+
+    inline fun info(msg: () -> Any?) = info(Scope.DEFAULT, msg)
+    inline fun info(scope: Scope, msg: () -> Any?) {
+        if (level.weight >= TraceLevel.INFO.weight) log(TraceLevel.INFO, "INFO ", scope, msg().toString())
+    }
+
+    inline fun warn(msg: () -> Any?) = warn(Scope.DEFAULT, msg)
+    inline fun warn(scope: Scope, msg: () -> Any?) {
+        if (level.weight >= TraceLevel.WARN.weight) log(TraceLevel.WARN, "WARN ", scope, msg().toString())
+    }
+
+    inline fun err(msg: () -> Any?) = err(Scope.DEFAULT, msg)
+    inline fun err(scope: Scope, msg: () -> Any?) {
+        if (level.weight >= TraceLevel.ERR.weight) log(TraceLevel.ERR, "ERR  ", scope, msg().toString())
+    }
+
+    // Methods without Lambda
     fun debug(text: String? = "") = debug(Scope.DEFAULT, text)
     fun debug(scope: Scope, text: String? = "") = log(TraceLevel.DEBUG, "DEBUG", scope, text)
 
