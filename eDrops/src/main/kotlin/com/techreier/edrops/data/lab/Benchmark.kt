@@ -28,7 +28,7 @@ object Benchmark : IExpression {
     val EXPR = """
         decimals(4);
 
-        n = 20000;
+        n = 100000;
         i = 1;
         sum = 0;
 
