@@ -180,9 +180,17 @@ fun findUnboundOperator(range: Range, prior: Int, tokens: List<Token>): Operator
 fun splitMultiExpr(text: String): List<Pair<String, Int>> {
     val result = mutableListOf<Pair<String, Int>>()
     var depth = 0
+    var inQuotes = false
     var startIndex = 0
     for (i in text.indices) {
-        when (text[i]) {
+        val c = text[i]
+        if (c == '"') {
+            inQuotes = !inQuotes
+            continue
+        }
+        if (inQuotes) continue
+
+        when (c) {
             '(', '[', '{' -> depth++
             ')', ']', '}' -> if (depth > 0) depth--
             ';' -> {
@@ -197,6 +205,32 @@ fun splitMultiExpr(text: String): List<Pair<String, Int>> {
         result.add(Pair(text.substring(startIndex), startIndex))
     }
     return result
+}
+
+fun findAssignIndex(expr: String): Int {
+    var depth = 0
+    var inQuotes = false
+    for (i in expr.indices) {
+        val c = expr[i]
+        if (c == '"') {
+            inQuotes = !inQuotes
+            continue
+        }
+        if (inQuotes) continue
+
+        when (c) {
+            '(', '[', '{' -> depth++
+            ')', ']', '}' -> if (depth > 0) depth--
+            '=' -> if (depth == 0) {
+                val prev = expr.getOrNull(i - 1)
+                val next = expr.getOrNull(i + 1)
+                if (prev != '!' && prev != '<' && prev != '>' && prev != '=' && next != '=') {
+                    return i
+                }
+            }
+        }
+    }
+    return -1
 }
 
 fun maskComments(text: String): String {

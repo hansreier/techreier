@@ -1,6 +1,7 @@
 package com.techreier.edrops.calc
 
 import com.techreier.edrops.calc.utils.errorIndicator
+import com.techreier.edrops.calc.utils.findAssignIndex
 import com.techreier.edrops.calc.utils.maskComments
 import com.techreier.edrops.calc.utils.parseTarget
 import com.techreier.edrops.calc.utils.sanitize
@@ -283,19 +284,6 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
     operator fun get(op: String): T {
         return calc[op]
-    }
-
-    fun findAssignIndex(s: String): Int {
-        for (i in s.indices) {
-            if (s[i] == '=') {
-                val prev = s.getOrNull(i - 1)
-                val next = s.getOrNull(i + 1)
-                if (prev !in listOf('=', '<', '>', '!') && next != '=') {
-                    return i
-                }
-            }
-        }
-        return -1
     }
 
     private class IfState(
