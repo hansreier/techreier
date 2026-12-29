@@ -70,7 +70,7 @@ class CalcBigInteger : Calc<BigInteger>() {
         try {
             return input.toBigInteger()
         } catch (_: NumberFormatException) {
-            err("$input : Error. Wrong BigInteger format. ")
+            err { "$input : Error. Wrong BigInteger format. " }
             throw CalcException(BIG_INTEGER_FORMAT_ERROR, input)
         }
     }
@@ -88,7 +88,7 @@ class CalcBigInteger : Calc<BigInteger>() {
         } catch (_: NumberFormatException) {
             throw CalcException(BIG_INTEGER_FORMAT_ERROR, number.toString())
         } finally {
-            traceStack(number.toString())
+            traceStack { number.toString() }
         }
     }
 
@@ -204,7 +204,7 @@ class CalcBigInteger : Calc<BigInteger>() {
                 r.add(variable)
             }
             else -> {
-                err("Implementation of ${operator.abbrev} forgotten for ${type.simpleName}")
+                err { "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}" }
             }
         }
 

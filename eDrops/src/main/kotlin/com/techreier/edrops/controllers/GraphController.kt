@@ -79,12 +79,12 @@ class GraphController(
 
         if (input != null) {
             resetTimer()
-            info("Start graph")
+            info { "Start graph" }
             val graphLimits = GraphLimits(input.xMin, input.xMax, input.yMin, input.yMax)
             val graphMetadata = GraphMetadata(input.heightRatio, input.fontScale, input.xUnit, input.yUnit, decimalSeparator)
             val expr = Expr(CalcDouble(), input.yUnit)
             try {
-                info("Graphlimits: ${graphLimits}")
+                info { "Graphlimits: ${graphLimits}" }
                 expr.calc.radians(input.radians)
                 expr.variable(input.xUnit)
                 expr.parse()
@@ -149,17 +149,17 @@ class GraphController(
                         bindingResult.reject("error.calcGraph", args, "graph calculation error")
                     }
                     else -> {
-                        err("Unrecoverable error in graph calculation: ${ex.message}")
+                        err { "Unrecoverable error in graph calculation: ${ex.message}" }
                         throw ex
                     }
                 }
             } finally {
-                info("End graph")
+                info { "End graph" }
             }
         }
 
         if (bindingResult.hasErrors() || input == null) {
-            info("warn graph input error: $graphForm")
+            info { "warn graph input error: $graphForm" }
             val docIndex = prepare(model, request, response)
             if (docIndex.index < 0) {
                 redirectAttributes.addFlashAttribute("warning", "blogNotFound")

@@ -78,7 +78,7 @@ abstract class Calc<T: Any> {
             val value = parseValue(number)
             stack.addFirst(value)
         } finally {
-            traceStack(number)
+            traceStack { number }
         }
     }
 
@@ -86,7 +86,7 @@ abstract class Calc<T: Any> {
         try {
             stack.addFirst(text)
         } finally {
-            traceStack(text)
+            traceStack { text }
         }
     }
 
@@ -103,12 +103,12 @@ abstract class Calc<T: Any> {
             }
 
             if (stack.size < noArgs) {
-                err(Scope.CALC, "${operator.abbrev} : Too few arguments ${stack.size}, must be $noArgs! or more")
+                err(Scope.CALC) { "${operator.abbrev} : Too few arguments ${stack.size}, must be $noArgs! or more" }
                 throw CalcException(TOO_FEW_ARGUMENTS, operator.abbrev)
             }
 
             if (operator !in operators) {
-                err(Scope.CALC, "Operator ${operator.abbrev} invalid for ${type.simpleName}.")
+                err(Scope.CALC) { "Operator ${operator.abbrev} invalid for ${type.simpleName}." }
                 throw CalcException(INVALID_ARGUMENT, operator.abbrev)
             }
 
@@ -117,7 +117,7 @@ abstract class Calc<T: Any> {
             return stack.firstOrNull()
 
         } catch (e: Exception) {
-            err(Scope.CALC,"Calculation error: ${operator.abbrev} ${e.message}.")
+            err(Scope.CALC) { "Calculation error: ${operator.abbrev} ${e.message}." }
             when (e) {
                 is CalcException -> {
                     throw CalcException (e.key, e.oper, e.detailMessage)
@@ -136,12 +136,12 @@ abstract class Calc<T: Any> {
                 }
             }
         }  finally {
-            traceStack(operator.abbrev)
+            traceStack { operator.abbrev }
         }
     }
 
     fun result(): Any {
-        traceStack("Result: ")
+        traceStack { "Result: " }
         if (stack.isEmpty()) throw CalcException(NO_RESULT, "calc")
         if (stack.size > 1) throw CalcException(MULTIPLE_RESULTS, "calc")
         return stack.first()
@@ -154,10 +154,12 @@ abstract class Calc<T: Any> {
     }
 
     // Log the stack
-    fun traceStack(operation: String = "") {
+    inline fun traceStack(operation: () -> String = { "" }) {
+        Trace.trace(Scope.CALC) {
             val stack = stack.joinToString(separator = " ", prefix = "[", postfix = "]")
-            val paddedOp = operation.padEnd(OPERATOR_TEXT_LOG_SIZE, ' ')
-            Trace.trace(Scope.CALC,"$paddedOp$stack")
+            val paddedOp = operation().padEnd(OPERATOR_TEXT_LOG_SIZE, ' ')
+            "$paddedOp$stack"
+        }
     }
 
     // Use entered text or if direct match on operator, operator name and unit

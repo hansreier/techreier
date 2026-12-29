@@ -120,7 +120,7 @@ class CalcDouble : Calc<Double>() {
 
     override fun enter(number: Number) {
         stack.addFirst(number.toDouble())
-        traceStack(number.toString())
+        traceStack { number.toString() }
     }
 
     override fun opr(operator: OpI, noArgs: Int) {
@@ -443,7 +443,7 @@ class CalcDouble : Calc<Double>() {
                 if (operator !in customFunctions) {
                     throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
                 }
-                Trace.debug(Scope.CALC,"Custom function: $operator")
+                Trace.debug(Scope.CALC) { "Custom function: $operator" }
                 val args = List(operator.noArgs) { stack.removeFirst() as Number}.reversed()
                 operator.expr.calculate(args)
 
@@ -452,13 +452,13 @@ class CalcDouble : Calc<Double>() {
 
             else -> {
                 val errorText = "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}"
-                err("Implementation of ${operator.abbrev} forgotten for ${type.simpleName}")
+                err { "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}" }
                 throw (CalcException(UNKNOWN_OPERATOR, operator.abbrev, errorText))
             }
         }
 
         repeat(noArgs) {
-            Trace.trace(Scope.CALC, "Removes ${stack.first()} from stack")
+            Trace.trace(Scope.CALC) { "Removes ${stack.first()} from stack" }
             stack.removeFirst()
         }
 

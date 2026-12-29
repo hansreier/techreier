@@ -73,7 +73,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         try {
             return input.toBigDecimal()
         } catch (_: NumberFormatException) {
-            err("$input : Error. Wrong BigDecimal format. ")
+            err { "$input : Error. Wrong BigDecimal format. " }
             throw CalcException(BIG_DECIMAL_FORMAT_ERROR, input)
         }
     }
@@ -89,7 +89,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         } catch (_: NumberFormatException) {
             throw CalcException(BIG_DECIMAL_FORMAT_ERROR, number.toString())
         } finally {
-            traceStack(number.toString())
+            traceStack { number.toString() }
         }
     }
 
@@ -236,7 +236,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
             }
 
             else -> {
-                err("Implementation of ${operator.abbrev} forgotten for ${type.simpleName}.")
+                err { "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}." }
             }
         }
 

@@ -30,7 +30,7 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
     }
     val operatorText = (tokens[rangeIn.min] as OperatorToken).operator.abbrev
     var noSeparators = 0
-    debug(Scope.PARSE,"parse arguments for $operatorText range=${rangeIn} expr=${tokens.toExpr(rangeIn)}")
+    debug(Scope.PARSE) { "parse arguments for $operatorText range=${rangeIn} expr=${tokens.toExpr(rangeIn)}" }
     do {
         when {
             tokens[i].isValue() -> arguments.add(tokens[i])
@@ -50,7 +50,7 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
 
             tokens[i].isSeparator() -> {
                 if (balance == 1) {
-                    Trace.trace("Separator"); noSeparators++
+                    Trace.trace { "Separator" }; noSeparators++
                 }
             }
 
@@ -67,7 +67,7 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
 
 val range = if (parenthesis) Range(min, max) else Range(min, min) //Required for Negate function
 
-    debug(Scope.PARSE,"arguments found for $operatorText range=${range} count=${arguments.size}")
+    debug(Scope.PARSE) { "arguments found for $operatorText range=${range} count=${arguments.size}" }
 
     if ((function.noArgs >=0) && (noSeparators + 1) != function.noArgs ) {
         val error = ParseError(WRONG_ARGUMENT_COUNT, tokens[range.min].position, operatorText)

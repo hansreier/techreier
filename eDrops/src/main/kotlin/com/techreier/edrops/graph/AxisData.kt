@@ -15,9 +15,9 @@ fun axisData(min: Double, max: Double, noSegments: Int, heightRatio: Double,  xA
     val log10 = floor(log10(delta) + TOLERANCE).toLong()
     val scale = 10.0.pow(log10.toDouble())
     val seed = delta / scale
-    Trace.debug(Scope.GRAPH,"delta=$delta scale=$scale seed=$seed")
+    Trace.debug(Scope.GRAPH) { "delta=$delta scale=$scale seed=$seed" }
     val niceRange = niceNumber(seed)
-    Trace.debug(Scope.GRAPH,"niceRange=$niceRange")
+    Trace.debug(Scope.GRAPH) { "niceRange=$niceRange" }
     val tickStep = niceRange.result * scale
     var subSectionsPerSection = niceRange.subTics
     val subTickStep = tickStep / subSectionsPerSection

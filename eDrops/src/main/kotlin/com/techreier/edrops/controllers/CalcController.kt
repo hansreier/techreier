@@ -82,13 +82,13 @@ class CalcController(
             }
             calc.decimalSeparator = decimalSeparator
             try {
-                Trace.debug("Multiexpr: $input")
+                Trace.debug { "Multiexpr: $input" }
                 val expr = MultiExpr(calc, input)
                 expr.parse()
                 expr.calculate()
             } catch (e: ParseException) {
                 val err = e.parseError
-                Trace.warn("parse error: ${"error.parse." + err.key} operator=${err}")
+                Trace.warn { "parse error: ${"error.parse." + err.key} operator=${err}" }
                 val args = arrayOf(err.oper)
                 bindingResult.reject("error.parse." + err.key, args, "parse error")
                 model.addAttribute("errorText", errorIndicator(input, e.parseError))
@@ -99,7 +99,7 @@ class CalcController(
             }
         }
         if (bindingResult.hasErrors() ) {
-            info("calc input error")
+            info { "calc input error" }
             val docIndex = prepare(model, request, response, calcForm)
             if (docIndex.index < 0) {
                 redirectAttributes.addFlashAttribute("warning", "blogNotFound")

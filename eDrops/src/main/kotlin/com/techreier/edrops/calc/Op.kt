@@ -162,10 +162,10 @@ enum class Op(
                     operator = textVar[0].toString()
                 }
 
-                err(Scope.PARSE, "$error $operator")
+                err(Scope.PARSE) { "$error $operator" }
                 return OpMatch(error = error , operator = operator)
             }
-            err(Scope.PARSE, UNPARSEABLE)
+            err(Scope.PARSE) { UNPARSEABLE }
             return OpMatch(error = UNPARSEABLE)
         }
 

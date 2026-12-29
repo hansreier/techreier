@@ -18,10 +18,10 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
     val tokens = arrayListOf<Token>()
     var parseError: ParseError?
     val pos = ParsePosition(0)
-    Trace.debug(Scope.PARSE,"Preparsing: $expr")
-    Trace.trace(Scope.PARSE,"Custom variables: ${calc.customVariables}")
-    Trace.trace(Scope.PARSE,"Predefined variables: ${calc.vars}")
-    Trace.trace(Scope.PARSE,"Custom functions: ${calc.customFunctions}")
+    Trace.debug(Scope.PARSE) { "Preparsing: $expr" }
+    Trace.trace(Scope.PARSE) { "Custom variables: ${calc.customVariables}" }
+    Trace.trace(Scope.PARSE) { "Predefined variables: ${calc.vars}" }
+    Trace.trace(Scope.PARSE) { "Custom functions: ${calc.customFunctions}" }
     do {
         val allOperators = buildSet {
             addAll(calc.operators)
@@ -194,11 +194,11 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
 
                 else -> { //Function without arguments should be defined as constants
                     if (! oper.op.isFunction()) {  // Only functions in here of programming error, really
-                        Trace.err(Scope.PARSE,"Preparsing operator ${oper.op.abbrev} off track, programming error")
+                        Trace.err(Scope.PARSE) { "Preparsing operator ${oper.op.abbrev} off track, programming error" }
                         parseError = ParseError(UNPARSEABLE, i1, oper.op.abbrev)
                         return ParseResult(tokens, parseError)
                     }
-                    Trace.debug(Scope.PARSE,"found function: ${oper.op}")
+                    Trace.debug(Scope.PARSE) { "found function: ${oper.op}" }
                     if (lastOpType == OpType.SYMBOL || (lastOpType == OpType.NUMBER)){
                         tokens.add(OperatorToken(Op.MULTIPLY, i1))
                     }
@@ -252,7 +252,7 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
                 }
                 tokens.add(TextToken(text, i1))
             } else {
-                Trace.err(Scope.PARSE, "Neither number nor text or operator at pos $i1")
+                Trace.err(Scope.PARSE) { "Neither number nor text or operator at pos $i1" }
                 return ParseResult(tokens, ParseError(UNPARSEABLE, i1))
             }
 

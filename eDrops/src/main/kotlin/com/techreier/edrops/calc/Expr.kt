@@ -58,7 +58,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
 
     fun calculate(clearStack: Boolean = true):OpI {
         var lastOperator: OpI = Op.DUMMY
-        trace(Scope.CALC, "calculate")
+        trace(Scope.CALC) { "calculate" }
         if (clearStack) calc.clear() //clear the stack
         for (t in tokens) {
             when (t) {
@@ -83,7 +83,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
             var lastOperator: OpI = Op.DUMMY
             val localVars = mutableMapOf<OpI, Double>()
             var argIndex = 0
-            trace(Scope.CALC, "calculate args=$args")
+            trace(Scope.CALC) { "calculate args=$args" }
             for (t in tokens) {
                 when (t) {
                     is NumberToken -> calc.enter(t.argument)
@@ -114,7 +114,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
 
     fun calculate(localVars: Map<OpI, Double>): OpI {
         var lastOperator: OpI = Op.DUMMY
-        trace(Scope.CALC, "calculate localVars=$localVars")
+        trace(Scope.CALC) { "calculate localVars=$localVars" }
         for (t in tokens) {
             when (t) {
                 is NumberToken -> calc.enter(t.argument)
@@ -140,16 +140,16 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
     }
 
     fun parse() {
-        debug(Scope.PARSE,"Expression: $expr")
-        debug(Scope.PARSE, "checking variables")
-        debug(Scope.PARSE,"Preparsing")
+        debug(Scope.PARSE) { "Expression: $expr" }
+        debug(Scope.PARSE) { "checking variables" }
+        debug(Scope.PARSE) { "Preparsing" }
         val result = preparse(calc, expr)
         result.parseError?.let { throw ParseException("preparsing error", it) }
         rawTokens = result.tokens
-        debug(Scope.PARSE,"Parsing $expr")
+        debug(Scope.PARSE) { "Parsing $expr" }
         if (rawTokens.isEmpty()) return
         recursiveParse(Range(0, rawTokens.size - 1), 0)
-        debug(Scope.PARSE,"Parsed")
+        debug(Scope.PARSE) { "Parsed" }
         for (i in 0 until tokens.size - 1) {
             if (tokens[i].isControl()) {
                 throw ParseException("Misplaced operator",
@@ -169,7 +169,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
         if (range.max >= range.min) {
             var index = range.min
             var postphonedOperator: Token? = null
-            debug(Scope.PARSE,"Recur[$depth] ${rawTokens.toExpr(range)}")
+            debug(Scope.PARSE) { "Recur[$depth] ${rawTokens.toExpr(range)}" }
             do {
                 tokenCount++
                 if (tokenCount > MAX_TOKENS) {
@@ -179,22 +179,22 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
                 }
                 when (val token = rawTokens[index]) {
                     is NumberToken -> {
-                        debug(Scope.PARSE,"add number: ${token.argument}")
+                        debug(Scope.PARSE) { "add number: ${token.argument}" }
                         tokens.add(token)
                         postphonedOperator?.let { op ->
                             tokens.add(op)
-                            debug(Scope.PARSE,"add operator: ${(op as OperatorToken).operator.abbrev}")
+                            debug(Scope.PARSE) { "add operator: ${(op as OperatorToken).operator.abbrev}" }
                         }
                         postphonedOperator = null
                         index++
                     }
 
                     is TextToken -> {
-                        debug(Scope.PARSE,"add text: ${token.argument}")
+                        debug(Scope.PARSE) { "add text: ${token.argument}" }
                         tokens.add(token)
                         postphonedOperator?.let { op ->
                             tokens.add(op)
-                            debug(Scope.PARSE,"add operator: ${(op as OperatorToken).operator.abbrev}")
+                            debug(Scope.PARSE) { "add operator: ${(op as OperatorToken).operator.abbrev}" }
                         }
                         postphonedOperator = null
                         index++
@@ -204,11 +204,11 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
                         when {
                             token.isSymbol() -> {
                                 val typeName = if (token.isVariable()) "variable" else "constant"
-                                debug(Scope.PARSE,"add $typeName: ${token.operator.abbrev}")
+                                debug(Scope.PARSE) { "add $typeName: ${token.operator.abbrev}" }
                                 tokens.add(token)
                                 postphonedOperator?.let { op ->
                                     tokens.add(op)
-                                    debug(Scope.PARSE,"add operator: ${(op as OperatorToken).operator.abbrev}")
+                                    debug(Scope.PARSE) { "add operator: ${(op as OperatorToken).operator.abbrev}" }
                                 }
                                 postphonedOperator = null
                                 index++
@@ -220,7 +220,7 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
                                 index = argumentInfo.nextPos
                                 postphonedOperator?.let { op ->
                                     tokens.add(op)
-                                    debug(Scope.PARSE,"add operator: ${(op as OperatorToken).operator.abbrev}")
+                                    debug(Scope.PARSE) { "add operator: ${(op as OperatorToken).operator.abbrev}" }
                                 }
                                 postphonedOperator = null
                             }
@@ -232,19 +232,19 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
                                         Range(argumentInfo.range.min - 2, argumentInfo.range.max + 1),
                                         depth + 1
                                     )
-                                    debug(Scope.PARSE, "add func: ${token.operator.abbrev}")
+                                    debug(Scope.PARSE) { "add func: ${token.operator.abbrev}" }
                                     tokens.add(token)
                                     index = argumentInfo.nextPos
                                 } else {
                                     val argumentInfo = parseArguments(Range(index, range.max), rawTokens)
                                     if (argumentInfo.push) {
-                                        debug(Scope.PARSE,"add args:${argumentInfo.tokens.toTokenString()}")
+                                        debug(Scope.PARSE) { "add args:${argumentInfo.tokens.toTokenString()}" }
                                         tokens.addAll(argumentInfo.tokens)
-                                        debug(Scope.PARSE,"add func: ${token.operator.abbrev}")
+                                        debug(Scope.PARSE) { "add func: ${token.operator.abbrev}" }
                                         tokens.add(token)
                                     } else {
                                         recursiveParse(argumentInfo.range, depth + 1)
-                                        debug(Scope.PARSE,"add func: ${token.operator.abbrev}")
+                                        debug(Scope.PARSE) { "add func: ${token.operator.abbrev}" }
                                         tokens.add(token)
                                     }
                                     index = argumentInfo.nextPos
@@ -269,14 +269,14 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
 
                                 if (!opInfo.push) {
                                     recursiveParse(Range(index + 1, opInfo.endPos), depth + 1)
-                                    debug(Scope.PARSE,"add operator: ${token.operator.abbrev}")
+                                    debug(Scope.PARSE) { "add operator: ${token.operator.abbrev}" }
                                     if (!token.isSeparator()) tokens.add(token)
                                     index = opInfo.endPos + 1
                                 } else {
                                     if (token.isPow()) {
                                         if (index < rawTokens.size) {
                                             recursiveParse(Range(index + 1, opInfo.endPos), depth + 1)
-                                            debug(Scope.PARSE,"add operator: ${token.operator.abbrev}")
+                                            debug(Scope.PARSE) { "add operator: ${token.operator.abbrev}" }
                                             tokens.add(token)
                                             index++
                                         }
@@ -296,9 +296,9 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
                 }
             } while (index <= range.max)
         } else {
-            Trace.warn(Scope.PARSE,"Calling recursive parse without token that can be calculated")
+            Trace.warn(Scope.PARSE) { "Calling recursive parse without token that can be calculated" }
         }
-        debug(Scope.PARSE,"Recur[$depth]: End")
+        debug(Scope.PARSE) { "Recur[$depth]: End" }
     }
 
 }
