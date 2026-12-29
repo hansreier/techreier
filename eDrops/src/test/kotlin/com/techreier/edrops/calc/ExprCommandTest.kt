@@ -72,7 +72,7 @@ class ExprCommandTest {
 
     @Test
     fun variableNumberOfArgumentsTest() {
-        val input = "until(sum(-2;1;1))"  //Allowed due to the way booleans are handled, it is Double numbers.
+        val input = "until(sumOf(-2;1;1))"  //Allowed due to the way booleans are handled, it is Double numbers.
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()

@@ -334,7 +334,7 @@ class ExprFunctionTest {
 
     @Test
     fun sumTest() {
-        val input = "sum(1; 2; 3; 4; 5)"
+        val input = "sumOf(1; 2; 3; 4; 5)"
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
@@ -343,7 +343,7 @@ class ExprFunctionTest {
 
     @Test
     fun sumAdvancedExpressionTest() {
-        val input = "sum(sin(90); 2; cos(0))"
+        val input = "sumOf(sin(90); 2; cos(0))"
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
@@ -352,7 +352,7 @@ class ExprFunctionTest {
 
     @Test
     fun sumGiganticExpressionTest() {
-        val input = "sum(max(sin(90);2;3) + 2; 2; cos(0))"
+        val input = "sumOf(max(sin(90);2;3) + 2; 2; cos(0))"
         val expr = Expr(calc, input)
         expr.parse()
         expr.calculate()
