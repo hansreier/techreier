@@ -162,7 +162,9 @@ abstract class Calc<T: Any> {
 
     // Use entered text or if direct match on operator, operator name and unit
     fun resolveLabel(label: String): String {
-        val variable = customVariables.find { it.abbrev.equals(label, ignoreCase = true) }
+        val variable: OpI? = Op.entries.find { it.abbrev.equals(label, ignoreCase = true) }
+            ?: customVariables.find { it.abbrev.equals(label, ignoreCase = true) }
+            ?: customFunctions.find { it.abbrev.equals(label, ignoreCase = true) }
         return if (variable != null && variable.unit.isNotEmpty()) {
             "$label [${variable.unit}]"
         } else {
