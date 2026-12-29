@@ -6,7 +6,6 @@ import com.techreier.edrops.calc.MultiExpr
 import com.techreier.edrops.calc.Op
 import com.techreier.edrops.calc.utils.*
 import com.techreier.edrops.config.Menu
-import com.techreier.edrops.config.logger
 import com.techreier.edrops.data.Docs
 import com.techreier.edrops.data.Docs.DocIndex
 import com.techreier.edrops.data.lab.Lab
@@ -14,6 +13,7 @@ import com.techreier.edrops.data.lab.Scratchpad
 import com.techreier.edrops.exceptions.CalcException
 import com.techreier.edrops.exceptions.ParseException
 import com.techreier.edrops.forms.CalcForm
+import com.techreier.edrops.util.Trace
 import com.techreier.edrops.util.Trace.info
 import com.techreier.edrops.util.formatCompact
 import jakarta.servlet.http.HttpServletRequest
@@ -68,7 +68,6 @@ class CalcController(
         response: HttpServletResponse,
         model: Model,
     ): String {
-        logger.info("PostMapping ReierAsk")
         val decimalSeparator = DecimalFormatSymbols(LocaleContextHolder.getLocale()).decimalSeparator
         val input = calcForm.calcInput
         val calc = CalcDouble()
@@ -83,13 +82,13 @@ class CalcController(
             }
             calc.decimalSeparator = decimalSeparator
             try {
-                logger.info("Multiexpr: $input")
+                Trace.debug("Multiexpr: $input")
                 val expr = MultiExpr(calc, input)
                 expr.parse()
                 expr.calculate()
             } catch (e: ParseException) {
                 val err = e.parseError
-                logger.warn("parse error: ${"error.parse." + err.key} operator=${err}")
+                Trace.warn("parse error: ${"error.parse." + err.key} operator=${err}")
                 val args = arrayOf(err.oper)
                 bindingResult.reject("error.parse." + err.key, args, "parse error")
                 model.addAttribute("errorText", errorIndicator(input, e.parseError))

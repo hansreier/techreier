@@ -50,7 +50,7 @@ fun parseArguments(rangeIn: Range, tokens: List<Token>): ArgumentInfo {
 
             tokens[i].isSeparator() -> {
                 if (balance == 1) {
-                    Trace.info("Separator"); noSeparators++
+                    Trace.trace("Separator"); noSeparators++
                 }
             }
 

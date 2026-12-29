@@ -7,5 +7,6 @@ object Lab {
         FuncSolverBisection.no(), FuncSolverBisection.en(),
         FuncSolverSecant.no(), FuncSolverSecant.en(),
         CarStopDistance.no(), CarStopDistance.en(),
+        Benchmark.no(), Benchmark.en(),
     )
 }

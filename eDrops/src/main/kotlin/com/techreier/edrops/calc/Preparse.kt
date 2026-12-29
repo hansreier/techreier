@@ -18,10 +18,10 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
     val tokens = arrayListOf<Token>()
     var parseError: ParseError?
     val pos = ParsePosition(0)
-    Trace.info(Scope.PARSE,"Preparsing: $expr")
-    Trace.debug(Scope.PARSE,"Custom variables: ${calc.customVariables}")
-    Trace.debug(Scope.PARSE,"Predefined variables: ${calc.vars}")
-    Trace.debug(Scope.PARSE,"Custom functions: ${calc.customFunctions}")
+    Trace.debug(Scope.PARSE,"Preparsing: $expr")
+    Trace.trace(Scope.PARSE,"Custom variables: ${calc.customVariables}")
+    Trace.trace(Scope.PARSE,"Predefined variables: ${calc.vars}")
+    Trace.trace(Scope.PARSE,"Custom functions: ${calc.customFunctions}")
     do {
         val allOperators = buildSet {
             addAll(calc.operators)
@@ -198,7 +198,7 @@ fun <T : Any> preparse(calc: Calc<T>, expr: String): ParseResult {
                         parseError = ParseError(UNPARSEABLE, i1, oper.op.abbrev)
                         return ParseResult(tokens, parseError)
                     }
-                    Trace.info(Scope.PARSE,"found function: ${oper.op}")
+                    Trace.debug(Scope.PARSE,"found function: ${oper.op}")
                     if (lastOpType == OpType.SYMBOL || (lastOpType == OpType.NUMBER)){
                         tokens.add(OperatorToken(Op.MULTIPLY, i1))
                     }

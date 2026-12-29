@@ -23,7 +23,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
 
         splitMultiExpr(multiExpr).forEach { (assignment, globalAssignmentOffset) ->
             val trimmed = assignment.trim()
-            Trace.info(Scope.PARSE, "Multiexpr: $assignment")
+            Trace.debug(Scope.PARSE, "Multiexpr: $assignment")
             if (trimmed.isEmpty()) return@forEach
             if (trimmed.startsWith(COMMENT_PREFIX)) return@forEach
 
