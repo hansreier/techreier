@@ -198,7 +198,7 @@ class CalcBigInteger : Calc<BigInteger>() {
                 r.add(arg.next() as BigInteger)
                 r.add(arg.next() as BigInteger)
             }
-            in (variables + customVariables) -> {
+            in variables, in customVariables -> {
                 val variable = vars[operator]
                 variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
                 r.add(variable)

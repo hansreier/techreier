@@ -433,7 +433,7 @@ class CalcDouble : Calc<Double>() {
                 r.add(arg.nextDouble())
             }
 
-            in (variables + customVariables) -> {
+            in variables, in customVariables -> {
                 val variable = vars[operator]
                 variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
                 r.add(variable)

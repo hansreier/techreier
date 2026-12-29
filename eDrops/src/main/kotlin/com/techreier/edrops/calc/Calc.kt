@@ -68,7 +68,7 @@ abstract class Calc<T: Any> {
     fun setType(op: OpI, variable: OpI) {
         variable.prior = when {
             op in booleanOperators -> PRIOR_BOOLEAN
-            op in (variables + customVariables) -> op.prior
+            op in variables || op in customVariables -> op.prior
             else -> PRIOR_DEFAULT
         }
     }

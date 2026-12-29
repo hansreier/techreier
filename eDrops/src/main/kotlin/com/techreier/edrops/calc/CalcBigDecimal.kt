@@ -229,7 +229,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
                 r.add(arg.next() as BigDecimal)
             }
 
-            in (variables + customVariables) -> {
+            in variables, in customVariables -> {
                 val variable = vars[operator]
                 variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
                 r.add(variable)
