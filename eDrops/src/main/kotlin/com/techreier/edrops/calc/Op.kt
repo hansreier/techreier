@@ -44,7 +44,7 @@ enum class Op(
     SIGN("sign", 1, 1 ),
     SQR("sqr", 1, 1 ),
     SQRT("sqrt", 1, 1 ),
-    SUM("sum", -1, 1),
+    SUMOF("sumof", -1, 1),
     SIN("sin", 1, 1),
     COS("cos", 1, 1),
     TAN("tan", 1, 1),
@@ -71,6 +71,7 @@ enum class Op(
     TRUE("true",  0,  1),
     YX("yx", 2, 2, PRIOR_IGNORE_PARSE),
     RANDOM("random", 0, 1),
+    TIME("time", 0, 1, PRIOR_FUNCTION, "s"),
     REMOVE("remove", 1, 0, PRIOR_IGNORE_PARSE),
     DUMMY("dummy", 1, 0, PRIOR_IGNORE_PARSE),
     REPEAT("repeat",0,1, PRIOR_BOOLEAN),
@@ -107,11 +108,11 @@ enum class Op(
         val parenthesis = setOf(LEFTP, RIGHTP)
         val variables = setOf(G, RES, RADIANS)
         val booleanOperators = setOf(GT, LT, GTE, LTE, EQ, NEQ, NOT, AND, OR, TRUE, FALSE, UNTIL, REPEAT, PRINT) //not unique list
-        val constants = setOf(PI, EULER, C0, TRUE, FALSE, RANDOM, REPEAT, ENDIF, ELSE, BREAK, G) // Functions without arguments is considered as a quasi-constant
+        val constants = setOf(PI, EULER, C0, TRUE, FALSE, RANDOM, TIME, REPEAT, ENDIF, ELSE, BREAK) // Functions without arguments is considered as a quasi-constant
         val controls = setOf(REPEAT, PRINT,  UNTIL, IF, ELSE, ELSEIF, ENDIF, BREAK, DECIMALS)
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,
-            POW10, HYP, GYP, RAD, ABS, SIGN, SUM, MAX, MIN, SELECT, UNTIL, IF, ELSEIF, PRINT, DECIMALS
+            POW10, HYP, GYP, RAD, ABS, SIGN, SUMOF, MAX, MIN, SELECT, UNTIL, IF, ELSEIF, PRINT, DECIMALS
         ) + unaryOperators
 
         fun operator(abbrev: String): Op? {

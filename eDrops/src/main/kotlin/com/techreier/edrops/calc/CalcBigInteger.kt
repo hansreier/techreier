@@ -169,7 +169,7 @@ class CalcBigInteger : Calc<BigInteger>() {
                 r.add(logVal)
             }
 
-            Op.SUM -> {
+            Op.SUMOF -> {
                 r.add(BigInteger.ZERO)
                repeat (noArgs) {
                     val x = arg.next() as BigInteger

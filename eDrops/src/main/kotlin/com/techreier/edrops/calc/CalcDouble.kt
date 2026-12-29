@@ -38,6 +38,8 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 import kotlin.random.Random
 import kotlin.reflect.KClass
+import kotlin.time.DurationUnit
+import kotlin.time.TimeSource
 
 private const val DEGREES_TO_RADIANS = PI / 180
 private const val RADIANS_TO_DEGREES = 180 / PI
@@ -46,12 +48,13 @@ class CalcDouble : Calc<Double>() {
     override val type: KClass<Double> = Double::class
     override val vars: MutableMap<OpI, Double> = mutableMapOf()
     var decimals = 4
+    private val startTime = TimeSource.Monotonic.markNow()
 
     init {
         operators += setOf(
             Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS,
             Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2, Op.SQRT,
-            Op.EULER, Op.PI, Op.C0, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM,
+            Op.EULER, Op.PI, Op.C0, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM, Op.TIME,
             Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT, Op.DECIMALS
         )
 
@@ -396,7 +399,11 @@ class CalcDouble : Calc<Double>() {
                 r.add(Random.nextDouble())
             }
 
-            Op.SUM -> {
+            Op.TIME -> {
+                r.add(startTime.elapsedNow().toDouble(DurationUnit.SECONDS))
+            }
+
+            Op.SUMOF -> {
                 r.add(0.0)
                 repeat(noArgs) {
                     val x = arg.nextDouble()

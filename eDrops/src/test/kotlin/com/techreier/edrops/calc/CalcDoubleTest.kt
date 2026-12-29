@@ -72,7 +72,7 @@ class CalcDoubleTest {
         calc.enter(24.0)
         calc.enter(26.0)
         calc.enter(30.0)
-        calc.operate(Op.SUM)
+        calc.operate(Op.SUMOF)
         calc.enter(2)
         calc.operate(Op.MULTIPLY)
         assertEquals(

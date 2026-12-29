@@ -190,7 +190,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
                 r.add(BigDecimal.valueOf(logResult))
             }
 
-            Op.SUM -> {
+            Op.SUMOF -> {
                 var sum = BigDecimal.ZERO
                 repeat(noArgs) {
                     val x = arg.next() as BigDecimal

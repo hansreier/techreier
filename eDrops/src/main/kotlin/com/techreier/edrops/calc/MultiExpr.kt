@@ -43,7 +43,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                     }
                     val (name, isFunction, unit)  = parseTarget(rawVarPart)
                     val parenStart = rawVarPart.indexOf('(')
-                    Trace.debug(Scope.PARSE,"rawvarpart=$rawVarPart name=$name isFunction=$isFunction unit=$unit")
+                    Trace.trace(Scope.PARSE,"rawvarpart=$rawVarPart name=$name isFunction=$isFunction unit=$unit")
                     val expr = Expr(calc, exprText)
                     val existingOp: OpI? = Op.entries.find { it.abbrev.equals(name, ignoreCase = true) }
                         ?: calc.customVariables.find { it.abbrev.equals(name, ignoreCase = true) }
@@ -65,13 +65,13 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                             }
                         }
                         val noArgs = params.size
-                        Trace.info(Scope.PARSE, "new function: $name, noArgs: $noArgs")
+                        Trace.debug(Scope.PARSE, "new function: $name, noArgs: $noArgs")
                         val newOp = CustomFunction(name, noArgs, 1,  expr,  calc)
                         calc.setCustomFunction(newOp)
                         newOp
                     } else {
                         if (existingOp == null) {
-                            Trace.info(Scope.PARSE, "new variable: $name")
+                            Trace.debug(Scope.PARSE, "new variable: $name")
                             val newOp = VarOp(abbrev = name, unit = unit)
                             calc.setCustomVariable(newOp)
                             newOp
@@ -194,7 +194,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
     }
 
     fun calculate() {
-        Trace.info(Scope.CALC, "calculating multi expression")
+        Trace.debug(Scope.CALC, "calculating multi expression")
 
         var i = 0
         var count = 0
@@ -260,7 +260,7 @@ class MultiExpr<T : Any>(val calc: Calc<T>, multiExpr: String) {
                             val target = expr.target
                             expr.setType(operator, target)
                             val result = expr.result()
-                            Trace.info(Scope.CALC, "Result=$result")
+                            Trace.debug(Scope.CALC, "Result=$result")
                             expr[target] = expr.value(result)
                         }
                     }
