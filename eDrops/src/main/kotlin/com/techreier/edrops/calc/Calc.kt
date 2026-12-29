@@ -53,6 +53,9 @@ abstract class Calc<T: Any> {
     abstract fun enter(number: Number)
 
     fun setCustomVariable(op: OpI) {
+        if (customVariables.size >= MAX_CUSTOM_VARIABLES) {
+            throw CalcException(TOO_MANY_VARIABLES, op.abbrev)
+        }
         operators += op
         customVariables += op
     }

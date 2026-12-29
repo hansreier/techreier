@@ -72,9 +72,6 @@ class CalcDouble : Calc<Double>() {
     override fun value(value: Any): Double = value as Double
 
     override operator fun set(op: OpI, value: Double) {
-        if (customVariables.size >= MAX_CUSTOM_VARIABLES) {
-            throw CalcException(TOO_MANY_VARIABLES, op.abbrev)
-        }
         vars[op] = when (op.varType) {
             VarType.NUMBER -> value
             VarType.BOOLEAN -> if (value > 0.5) 1.0 else 0.0

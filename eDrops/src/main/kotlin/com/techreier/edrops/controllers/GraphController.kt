@@ -86,11 +86,15 @@ class GraphController(
             try {
                 info { "Graphlimits: ${graphLimits}" }
                 expr.calc.radians(input.radians)
-                expr.variable(input.xUnit)
+                expr[input.xUnit] = 0.0
                 expr.parse()
                 val curve = graphService.generateSeries(
                     limits = graphLimits,
-                    mathFunction = { x -> expr.calc(x) }
+                    mathFunction = { x ->
+                        expr[input.xUnit] = x
+                        expr.calculate()
+                        expr.result()
+                    }
                 )
 
                 val seriesList = listOf(curve)

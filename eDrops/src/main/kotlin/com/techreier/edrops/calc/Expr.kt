@@ -14,7 +14,6 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
     val expr: String = expr.sanitize()
     val tokens = ArrayList<Token>()
     lateinit var target: OpI
-    var singleVariable: Op? = null
     private lateinit var rawTokens: List<Token>
 
     operator fun set(op: OpI, value: T) {
@@ -22,12 +21,6 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
     }
 
     fun value(value: Any): T = calc.value(value)
-
-    //Used for GraphController only
-    fun variable(name: String ): Op? {
-        singleVariable =  Op.operator(name, variables)
-        return singleVariable
-    }
 
     fun setAll(newVars: Map<OpI, T>) {
         calc.setAll(newVars)
@@ -131,12 +124,6 @@ class Expr<T : Any>(val calc: Calc<T>, expr: String) {
             }
         }
         return lastOperator
-    }
-
-    fun calc(number: T): T {
-        this[singleVariable ?: throw VariableException("singleVariable", "")] = number
-        calculate()
-        return calc.value(result())
     }
 
     fun parse() {
