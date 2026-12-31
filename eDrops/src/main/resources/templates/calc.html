@@ -39,7 +39,7 @@
         <button type="submit" name="reset" value="select" th:text="#{calcReset}"></button>
         <button type="button" th:text="#{action.help}" onclick="toggleOperatorHelp()"></button>
         <div th:insert="~{operatorHelp :: operatorHelp}"></div>
-        <table th:if="${!#lists.isEmpty(printRows)}">
+        <table id="calc-table" th:if="${!#lists.isEmpty(printRows)}">
             <thead th:if="${!#lists.isEmpty(printHeaders)}">
             <tr>
                 <th th:each="header : ${printHeaders}" th:text="${header}">Kolonne</th>

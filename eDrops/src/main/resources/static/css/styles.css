@@ -990,12 +990,16 @@ a.dropdown-item:hover {
     }
 }
 
+#calc-table {
+    margin-top: 1.0rem;
+}
+
 #calcResult {
     border-collapse: collapse;
     border: none;
     margin-top: 0.8rem;
     margin-left: 0.5rem;
-    font-size: 1.05rem;
+    font-size:0.95rem;
 }
 
 #calcResult td {
@@ -1175,6 +1179,7 @@ a.dropdown-item:hover {
     white-space: pre-wrap;
     overflow-wrap: break-word;
     max-width: 100%;
+    font-size: 0.95rem;
 }
 
 
