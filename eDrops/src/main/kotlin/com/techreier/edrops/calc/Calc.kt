@@ -17,6 +17,9 @@ abstract class Calc<T: Any> {
     var customVariables: Set<OpI> = emptySet() //The use of immutable set can be discussed her
     val stack = ArrayDeque<Any>()
     val s = Op.entries.size
+    val logBuffer = StringBuilder()
+    var rowSeparator: String = " "
+    var colSeparator: String =  " "
     var depth = 0
     var decimalSeparator ='.'
     //Common operators for all calculators

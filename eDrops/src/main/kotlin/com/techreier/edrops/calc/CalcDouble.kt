@@ -15,27 +15,7 @@ import com.techreier.edrops.util.Trace
 import com.techreier.edrops.util.Trace.err
 import com.techreier.edrops.util.formatCompact
 import kotlin.Double.Companion.NaN
-import kotlin.collections.contains
-import kotlin.math.E
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.acos
-import kotlin.math.asin
-import kotlin.math.atan
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.hypot
-import kotlin.math.ln
-import kotlin.math.log10
-import kotlin.math.log2
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
-import kotlin.math.roundToInt
-import kotlin.math.sign
-import kotlin.math.sin
-import kotlin.math.sqrt
-import kotlin.math.tan
+import kotlin.math.*
 import kotlin.random.Random
 import kotlin.reflect.KClass
 import kotlin.time.DurationUnit
@@ -51,23 +31,21 @@ class CalcDouble : Calc<Double>() {
     private val startTime = TimeSource.Monotonic.markNow()
 
     init {
-        operators += setOf(
-            Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS,
-            Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2, Op.SQRT,
-            Op.EULER, Op.PI, Op.C0, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM, Op.TIME,
-            Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT, Op.DECIMALS, Op.CYCLE
+        operators += setOf(Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS, Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2,
+            Op.SQRT, Op.EULER, Op.PI, Op.C0, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM, Op.TIME, Op.SELECT, Op.GT, Op.LT,
+            Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT,
+            Op.LOG, Op.LOGLINE, Op.LOGSEPARATOR, Op.DECIMALS, Op.CYCLE
         )
 
-        this[Op.RADIANS] = TRUE
-        //Check for consistency in set of enums
-        val missing = operators.filter { it !in (functions + constants +basicOperators + variables + parenthesis) }
+        this[Op.RADIANS] = TRUE //Check for consistency in set of enums
+        val missing = operators.filter { it !in (functions + constants + basicOperators + variables + parenthesis) }
         require(missing.isEmpty()) {
             "Operators missing in operator lists: $missing"
         }
 
     }
 
-    override  fun getFromStack(): Double = stack.removeFirst() as Double
+    override fun getFromStack(): Double = stack.removeFirst() as Double
 
     override fun value(value: Any): Double = value as Double
 
@@ -89,15 +67,13 @@ class CalcDouble : Calc<Double>() {
     }
 
     override operator fun get(name: String): Double {
-        val op = vars.keys.find { it.abbrev == name }
-            ?: throw IllegalArgumentException("No variable $name")
+        val op = vars.keys.find { it.abbrev == name } ?: throw IllegalArgumentException("No variable $name")
         return get(op)
     }
 
     override operator fun set(name: String, value: Double) {
-        val op = vars.keys.find { it.abbrev == name }
-            ?: customVariables.find { it.abbrev == name }
-            ?: VarOp(name).also { customVariables += it; operators += it; }
+        val op = vars.keys.find { it.abbrev == name } ?: customVariables.find { it.abbrev == name } ?: VarOp(name
+        ).also { customVariables += it; operators += it; }
         set(op, value)
     }
 
@@ -193,13 +169,13 @@ class CalcDouble : Calc<Double>() {
             Op.AND -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if ((x > 0.5) && (y > 0.5))  TRUE else FALSE)
+                r.add(if ((x > 0.5) && (y > 0.5)) TRUE else FALSE)
             }
 
             Op.OR -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if ((x > 0.5) || (y > 0.5))  TRUE else FALSE)
+                r.add(if ((x > 0.5) || (y > 0.5)) TRUE else FALSE)
             }
 
             Op.NEGATE -> {
@@ -235,60 +211,48 @@ class CalcDouble : Calc<Double>() {
 
             Op.SIN -> {
                 x = arg.nextDouble()
-                if (this[Op.RADIANS] >0.5)
-                    r.add(sin(x).cleanZero())
-                else
-                    r.add(sin(x * DEGREES_TO_RADIANS).cleanZero())
+                if (this[Op.RADIANS] > 0.5) r.add(sin(x).cleanZero())
+                else r.add(sin(x * DEGREES_TO_RADIANS).cleanZero())
             }
 
             Op.ASIN -> {
                 x = arg.nextDouble()
-                if (radians)
-                    r.add(asin(x))
-                else
-                    r.add(asin(x) * RADIANS_TO_DEGREES)
+                if (radians) r.add(asin(x))
+                else r.add(asin(x) * RADIANS_TO_DEGREES)
             }
 
             Op.COS -> {
                 x = arg.nextDouble()
-                if (radians)
-                    r.add(cos(x).cleanZero())
-                else
-                    r.add(cos(x * DEGREES_TO_RADIANS).cleanZero())
+                if (radians) r.add(cos(x).cleanZero())
+                else r.add(cos(x * DEGREES_TO_RADIANS).cleanZero())
             }
 
             Op.ACOS -> {
                 x = arg.nextDouble()
-                if (radians)
-                    r.add(asin(x))
-                else
-                    r.add(acos(x) * RADIANS_TO_DEGREES)
+                if (radians) r.add(asin(x))
+                else r.add(acos(x) * RADIANS_TO_DEGREES)
             }
 
             Op.TAN -> {
                 x = arg.nextDouble()
-                if (radians)
-                    r.add(tan(x).cleanZero())
-                else
-                    r.add(tan(x * DEGREES_TO_RADIANS).cleanZero())
+                if (radians) r.add(tan(x).cleanZero())
+                else r.add(tan(x * DEGREES_TO_RADIANS).cleanZero())
             }
 
             Op.ATAN -> {
                 x = arg.nextDouble()
-                if (radians)
-                    r.add(atan(x))
-                else
-                r.add(atan(x) * RADIANS_TO_DEGREES)
+                if (radians) r.add(atan(x))
+                else r.add(atan(x) * RADIANS_TO_DEGREES)
             }
 
             Op.RAD -> {
                 x = arg.nextDouble()
-            r.add(x * DEGREES_TO_RADIANS)
+                r.add(x * DEGREES_TO_RADIANS)
             }
 
             Op.DEG -> {
                 x = arg.nextDouble()
-            r.add(x * RADIANS_TO_DEGREES)
+                r.add(x * RADIANS_TO_DEGREES)
             }
 
             Op.EX -> {
@@ -378,23 +342,33 @@ class CalcDouble : Calc<Double>() {
                 if (noArgs > MAX_PRINT_COLUMN_SIZE) {
                     throw CalcException(TOO_MANY_COLUMNS, "$MAX_PRINT_COLUMN_SIZE for ${Op.PRINT.abbrev}")
                 }
-                val values = buildList(noArgs) {
-                    repeat(noArgs) {
-                        val formatted = when (val a = arg.next()) {
-                            is Double -> a.formatCompact(decimals, decimalSeparator)
-                            else -> resolveLabel(a.toString())
-                        }
-                        add(formatted)
-                    }
-                }.asReversed()
-                printRows.add(PrintRow(values))
+                printRows.add(PrintRow(argList(arg, noArgs)))
+                r.add(TRUE)
+            }
+
+            Op.LOG -> {
+                logBuffer.append( argList(arg, noArgs).joinToString(colSeparator)).append(rowSeparator)
+                r.add(TRUE)
+            }
+
+            Op.LOGLINE -> {
+                logBuffer.append(argList(arg, noArgs).joinToString(colSeparator)).append('\n')
+                r.add(TRUE)
+            }
+
+
+            Op.LOGSEPARATOR -> {
+                if (noArgs > 2) throw CalcException(TOO_MANY_ARGUMENTS, Op.LOGSEPARATOR.abbrev)
+                rowSeparator = arg.next() as String
+                colSeparator = if (noArgs == 2) arg.next() as String else " "
                 r.add(TRUE)
             }
 
             Op.DECIMALS -> {
                 x = arg.nextDouble()
-                if (x !in 0.0..MAX_DECIMALS.toDouble())
-                    throw CalcException(DECIMAL_RANGE, " [0..$MAX_DECIMALS] for ${Op.DECIMALS.abbrev}")
+                if (x !in 0.0..MAX_DECIMALS.toDouble()) throw CalcException(DECIMAL_RANGE,
+                    " [0..$MAX_DECIMALS] for ${Op.DECIMALS.abbrev}"
+                )
                 decimals = x.roundToInt()
                 r.add(TRUE)
             }
@@ -448,7 +422,7 @@ class CalcDouble : Calc<Double>() {
                     throw CalcException(UNKNOWN_OPERATOR, operator.abbrev)
                 }
                 Trace.debug(Scope.CALC) { "Custom function: $operator" }
-                val args = List(operator.noArgs) { stack.removeFirst() as Number}.reversed()
+                val args = List(operator.noArgs) { stack.removeFirst() as Number }.reversed()
                 operator.expr.calculate(args)
 
                 return
@@ -472,16 +446,26 @@ class CalcDouble : Calc<Double>() {
     }
 
     //to be used for rounding to zero for some selected functions
-    private fun Double.cleanZero(): Double =
-        if (abs(this) < EPSILON) 0.0 else this
+    private fun Double.cleanZero(): Double = if (abs(this) < EPSILON) 0.0 else this
 
     // Qualy Double equals
     private fun tol(x: Double, y: Double) = EPSILON * maxOf(1.0, abs(x), abs(y))
 
-    private fun MutableIterator<Any>.nextDouble(): Double =
-        when (val a = this.next()) {
-            is Number -> a.toDouble()
-            else -> throw ClassCastException()
+    private fun MutableIterator<Any>.nextDouble(): Double = when (val a = this.next()) {
+        is Number -> a.toDouble()
+        else -> throw ClassCastException()
+    }
+
+    private fun argList(arg: MutableIterator<Any>, noArgs: Int): List<String> {
+        return buildList(noArgs) {
+            repeat(noArgs) {
+                val formatted = when (val a = arg.next()) {
+                    is Double -> a.formatCompact(decimals, decimalSeparator)
+                    else -> resolveLabel(a.toString())
+                }
+                add(formatted)
+            }
+        }.asReversed()
     }
 }
 

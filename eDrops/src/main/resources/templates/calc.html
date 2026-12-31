@@ -51,7 +51,9 @@
             </tr>
             </tbody>
         </table>
-
+        <div th:if="${logBuffer != null and !#strings.isEmpty(logBuffer)}">
+            <pre th:text="${logBuffer}"></pre>
+        </div>
         <table id="calcResult" th:if="${vars != null and !vars.isEmpty()}">
             <tbody>
             <tr th:each="var : ${vars}">

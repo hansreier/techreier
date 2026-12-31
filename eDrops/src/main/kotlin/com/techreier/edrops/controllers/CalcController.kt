@@ -127,6 +127,8 @@ class CalcController(
         }
         redirectAttributes.addFlashAttribute("vars", formattedVars)
         redirectAttributes.addFlashAttribute("printRows", calc.printRows)
+        info(calc.logBuffer.toString()) //TODO ReierAsk fjern
+        redirectAttributes.addFlashAttribute("logBuffer", calc.logBuffer.toString())
         operatorHelp(model)
         return "redirect:$CALC_DIR"
     }

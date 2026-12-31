@@ -57,6 +57,7 @@ const val MISSING_UNTIL="MissingUntil"
 // Calculation errors
 const val CALCULATION_ERROR = "CalculationError"
 const val TOO_FEW_ARGUMENTS = "TooFewArguments"
+const val TOO_MANY_ARGUMENTS = "TooManyArguments"
 const val INVALID_ARGUMENT = "InvalidArguments"
 const val INVALID_RESULT = "InvalidResult"
 const val NO_RESULT ="NoResult"
