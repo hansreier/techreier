@@ -18,6 +18,8 @@ server:
 spring:
   profiles:
     active: h2
+  jpa:
+    open-in-view: false
   jmx:
     enabled: false
   web:
@@ -149,6 +151,8 @@ spring:
   thymeleaf:
     cache: true
   web.resources.cache.period: 3600
+  devtools:
+    restart.enabled: false
 app:
   trace-timestamp: true
   trace-level: WARN

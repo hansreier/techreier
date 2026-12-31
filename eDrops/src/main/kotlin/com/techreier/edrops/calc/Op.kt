@@ -40,6 +40,7 @@ enum class Op(
     ABS("abs", 1, 1 ),
     MAX("max", -1, 1),
     MIN("min", -1, 1),
+    CYCLE("cycle",2,1),
     SELECT("select", 3 ,1),
     SIGN("sign", 1, 1 ),
     SQR("sqr", 1, 1 ),
@@ -112,7 +113,7 @@ enum class Op(
         val controls = setOf(REPEAT, PRINT,  UNTIL, IF, ELSE, ELSEIF, ENDIF, BREAK, DECIMALS)
         val symbols = variables + constants
         val functions = setOf(SIN, COS, TAN, ASIN, ACOS, ATAN, SQR, SQRT, DEG, EX, LN, LOG10, LOG2,
-            POW10, HYP, GYP, RAD, ABS, SIGN, SUMOF, MAX, MIN, SELECT, UNTIL, IF, ELSEIF, PRINT, DECIMALS
+            POW10, HYP, GYP, RAD, ABS, SIGN, SUMOF, MAX, MIN, SELECT, UNTIL, IF, ELSEIF, PRINT, DECIMALS, CYCLE
         ) + unaryOperators
 
         fun operator(abbrev: String): Op? {

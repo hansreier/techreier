@@ -44,7 +44,7 @@ class BlogPostController(private val ctx : Context,
             return "redirect:/$HOME_DIR"
         }
 
-        logger.info("Fetch blog post (including text): $blogPost.segment")
+        logger.info("Fetch blog post (including text): ${blogPost.segment}")
         val datePattern = msg(ctx.messageSource, "format.datetime")
         val blogPostDto = blogPost.toDTO(timeZone(), datePattern, markdown,true, blogText)
         model.addAttribute("blog", blogParams.blog) //Required when changing languages.

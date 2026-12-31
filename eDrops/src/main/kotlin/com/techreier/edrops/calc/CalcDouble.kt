@@ -55,7 +55,7 @@ class CalcDouble : Calc<Double>() {
             Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS,
             Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2, Op.SQRT,
             Op.EULER, Op.PI, Op.C0, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM, Op.TIME,
-            Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT, Op.DECIMALS
+            Op.SELECT, Op.GT, Op.LT, Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT, Op.DECIMALS, Op.CYCLE
         )
 
         this[Op.RADIANS] = TRUE
@@ -365,6 +365,13 @@ class CalcDouble : Calc<Double>() {
             Op.IF, Op.ELSEIF, Op.UNTIL -> {
                 x = arg.nextDouble()
                 r.add(if (x > 0.5) TRUE else FALSE)
+            }
+
+            Op.CYCLE -> {
+                y = arg.nextDouble()
+                x = arg.nextDouble() + 1
+                r.add(if (y <= EPSILON || x >= y - EPSILON) 0.0 else x)
+
             }
 
             Op.PRINT -> {
