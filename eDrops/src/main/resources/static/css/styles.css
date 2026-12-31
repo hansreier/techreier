@@ -1171,6 +1171,13 @@ a.dropdown-item:hover {
     }
 }
 
+#log-output {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    max-width: 100%;
+}
+
+
 
 
 
