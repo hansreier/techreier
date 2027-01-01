@@ -9,7 +9,7 @@ object CarStopDistance : IExpression {
     const val SEGMENT = "carstopdistance"
     const val SUBJECT_NO = "Bil bremselengde"
     const val SUBJECT_EN = "Car stopping distance"
-    const val POS = 1
+    const val POS = 4
 
     val ABOUT_NB = """
         Beregner reaksjonslengde, bremselengde og total stopplengde for en bil (i meter).   

@@ -9,7 +9,7 @@ object FuncSolverBisection : IExpression {
     const val SEGMENT = "funcsolvebisection"
     const val SUBJECT_NO = "Løse likning med halveringsmetoden"
     const val SUBJECT_EN = "Solve equation with the bisection method"
-    const val POS = 1
+    const val POS = 2
 
     val ABOUT_NB = """
         Løser en likning på formen f(x) = 0 ved hjelp av halveringsmetoden (bisection).  
