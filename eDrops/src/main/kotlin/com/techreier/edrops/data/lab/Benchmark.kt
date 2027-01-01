@@ -9,7 +9,7 @@ object Benchmark : IExpression {
     const val SEGMENT = "benchmark"
     const val SUBJECT_NO = "Benchmark"
     const val SUBJECT_EN = "Benchmark"
-    const val POS = 2
+    const val POS = 3
 
     val ABOUT_NB = """
         Måler hvor lang tid en løkke med matematiske beregninger tar ved hjelp av`time`.
