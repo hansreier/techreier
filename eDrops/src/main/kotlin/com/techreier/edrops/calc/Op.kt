@@ -36,6 +36,7 @@ enum class Op(
     MULTIPLY("*", 2, 1, 4),
     DIVIDE("/", 2, 1, 4),
     POW("^", 2, 1, 3),
+    MODULO("%", 2, 1, 4),
     SEPARATOR(";", 2, 2, 10),
     ABS("abs", 1, 1 ),
     MAX("max", -1, 1),
@@ -107,7 +108,7 @@ enum class Op(
     fun valid(set: Set<Op>): Boolean = set.contains(this)
 
     companion object {
-        val basicOperators = setOf(ADD, SUBTRACT, MULTIPLY, DIVIDE, POW, SEPARATOR, GT, LT, GTE, LTE, EQ, NEQ, AND, OR)
+        val basicOperators = setOf(ADD, SUBTRACT, MULTIPLY, DIVIDE, MODULO, POW, SEPARATOR, GT, LT, GTE, LTE, EQ, NEQ, AND, OR)
         val unaryOperators = setOf(NEGATE, NOT)
         val parenthesis = setOf(LEFTP, RIGHTP)
         val variables = setOf(G, RES, RADIANS)

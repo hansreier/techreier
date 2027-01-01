@@ -34,7 +34,7 @@ class CalcDouble : Calc<Double>() {
         operators += setOf(Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS, Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2,
             Op.SQRT, Op.EULER, Op.PI, Op.C0, Op.HYP, Op.GYP, Op.NEGATE, Op.RANDOM, Op.TIME, Op.SELECT, Op.GT, Op.LT,
             Op.GTE, Op.LTE, Op.EQ, Op.NEQ, Op.NOT, Op.AND, Op.OR, Op.PRINT,
-            Op.LOG, Op.LOGLINE, Op.LOGSEPARATOR, Op.DECIMALS, Op.CYCLE
+            Op.LOG, Op.LOGLINE, Op.LOGSEPARATOR, Op.DECIMALS, Op.CYCLE, Op.MODULO
         )
 
         this[Op.RADIANS] = TRUE //Check for consistency in set of enums
@@ -121,6 +121,12 @@ class CalcDouble : Calc<Double>() {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
                 r.add(x * y)
+            }
+
+            Op.MODULO -> {
+                y = arg.nextDouble()
+                x = arg.nextDouble()
+                r.add(x.mod(y))
             }
 
             Op.DIVIDE -> {
