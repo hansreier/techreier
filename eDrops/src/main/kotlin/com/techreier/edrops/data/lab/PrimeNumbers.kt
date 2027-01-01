@@ -50,7 +50,7 @@ t {s} = time - t0;
 
 logline("");
 decimals(5);
-logline("time used:"; t);
+logline("time"; t);
 
 """
 

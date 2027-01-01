@@ -29,6 +29,7 @@ class CalcDouble : Calc<Double>() {
     override val vars: MutableMap<OpI, Double> = mutableMapOf()
     var decimals = 4
     private val startTime = TimeSource.Monotonic.markNow()
+    var radians = true
 
     init {
         operators += setOf(Op.SIN, Op.COS, Op.TAN, Op.ASIN, Op.ACOS, Op.ATAN, Op.RAD, Op.DEG, Op.EX, Op.LN, Op.LOG2,
@@ -55,6 +56,7 @@ class CalcDouble : Calc<Double>() {
             VarType.BOOLEAN -> if (value > 0.5) 1.0 else 0.0
             VarType.INTEGER -> if (value.isFinite()) value.roundToInt().toDouble() else NaN
         }
+        if (op == Op.RADIANS) radians = (vars[op] ?: 0.0) > 0.5
     }
 
     override fun setAll(newVars: Map<OpI, Double>) {
@@ -101,8 +103,6 @@ class CalcDouble : Calc<Double>() {
         val y: Double
         val arg = stack.iterator()
         val r = ArrayList<Double>()
-
-        val radians = this[Op.RADIANS] > 0.5
 
         when (operator) {
             Op.ADD -> {
@@ -217,7 +217,7 @@ class CalcDouble : Calc<Double>() {
 
             Op.SIN -> {
                 x = arg.nextDouble()
-                if (this[Op.RADIANS] > 0.5) r.add(sin(x).cleanZero())
+                if (radians) r.add(sin(x).cleanZero())
                 else r.add(sin(x * DEGREES_TO_RADIANS).cleanZero())
             }
 
@@ -235,7 +235,7 @@ class CalcDouble : Calc<Double>() {
 
             Op.ACOS -> {
                 x = arg.nextDouble()
-                if (radians) r.add(asin(x))
+                if (radians) r.add(acos(x))
                 else r.add(acos(x) * RADIANS_TO_DEGREES)
             }
 
