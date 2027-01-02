@@ -94,7 +94,8 @@ class CalcBigInteger : Calc<BigInteger>() {
 
     override fun opr(operator: OpI, noArgs: Int) {
         val arg = stack.iterator()
-        val r = ArrayList<BigInteger>()
+        val r = arrayOfNulls<BigInteger>(2)
+        var resultCount = 1
 
         val x: BigInteger
         val y: BigInteger
@@ -103,60 +104,60 @@ class CalcBigInteger : Calc<BigInteger>() {
             Op.ADD -> {
                 y = arg.next() as BigInteger
                 x = arg.next() as BigInteger
-                r.add(x.add(y))
+                r[0] = x.add(y)
             }
             Op.SUBTRACT -> {
                 y = arg.next() as BigInteger
                 x = arg.next() as BigInteger
-                r.add(x.subtract(y))
+                r[0] = x.subtract(y)
             }
             Op.MULTIPLY -> {
                 y = arg.next() as BigInteger
                 x = arg.next() as BigInteger
-                r.add(x.multiply(y))
+                r[0] = x.multiply(y)
             }
             Op.DIVIDE -> {
                 y = arg.next() as BigInteger
                 x = arg.next() as BigInteger
-                r.add(x.divide(y))
+                r[0] = x.divide(y)
             }
             Op.NEGATE -> {
                 x = arg.next() as BigInteger
-                r.add(-x)
+                r[0] = -x
             }
 
             Op.ABS -> {
                 x = arg.next() as BigInteger
-                r.add(x.abs())
+                r[0] = x.abs()
             }
 
             Op.TRUE -> {
-                r.add(BigInteger.ONE)
+                r[0] = BigInteger.ONE
             }
 
             Op.FALSE -> {
-                r.add(BigInteger.ZERO)
+                r[0] = BigInteger.ZERO
             }
 
             Op.SIGN -> {
                 val x = arg.next() as BigInteger
-                r.add(BigInteger.valueOf(x.signum().toLong()))
+                r[0] = BigInteger.valueOf(x.signum().toLong())
             }
 
             Op.SQR -> {
                 x = arg.next() as BigInteger
-                r.add(x.multiply(x))
+                r[0] = x.multiply(x)
             }
 
             Op.POW -> {
                 y = arg.next() as BigInteger
                 x = arg.next() as BigInteger
-                r.add(x.pow(y.intValueExact()))
+                r[0] = x.pow(y.intValueExact())
             }
 
             Op.POW10 -> {
                 val x = arg.next() as BigInteger
-                r.add(BigInteger.TEN.pow(x.intValueExact()))
+                r[0] = BigInteger.TEN.pow(x.intValueExact())
             }
 
             Op.LOG10 -> {
@@ -166,15 +167,16 @@ class CalcBigInteger : Calc<BigInteger>() {
                 } else {
                     BigInteger.ZERO
                 }
-                r.add(logVal)
+                r[0] = logVal
             }
 
             Op.SUMOF -> {
-                r.add(BigInteger.ZERO)
+                var sum = BigInteger.ZERO
                repeat (noArgs) {
                     val x = arg.next() as BigInteger
-                    r[0] = r[0].add(x)
+                    sum = sum.add(x)
                 }
+                r[0] = sum
             }
 
             Op.MAX -> {
@@ -182,7 +184,7 @@ class CalcBigInteger : Calc<BigInteger>() {
                 repeat(noArgs - 1) {
                     maximum = maximum.max(arg.next() as BigInteger )
                 }
-                r.add(maximum)
+                r[0] = maximum
             }
 
             Op.MIN -> {
@@ -190,21 +192,25 @@ class CalcBigInteger : Calc<BigInteger>() {
                 repeat(noArgs - 1) {
                     minimum = minimum.min(arg.next() as BigInteger )
                 }
-                r.add(minimum)
+                r[0] = minimum
             }
 
-            Op.REMOVE -> {}
+            Op.REMOVE -> {
+                resultCount = 0
+            }
             Op.YX -> {
-                r.add(arg.next() as BigInteger)
-                r.add(arg.next() as BigInteger)
+                r[0] = arg.next() as BigInteger
+                r[1] = arg.next() as BigInteger
+                resultCount = 2
             }
             in variables, in customVariables -> {
                 val variable = vars[operator]
                 variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
-                r.add(variable)
+                r[0] = variable
             }
             else -> {
                 err { "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}" }
+                resultCount = 0
             }
         }
 
@@ -212,8 +218,8 @@ class CalcBigInteger : Calc<BigInteger>() {
             stack.removeFirst()
         }
 
-        for (res in r) {
-            stack.addFirst(type.cast(res))
+        for (i in 0 until resultCount) {
+            stack.addFirst(type.cast(r[i]!!))
         }
     }
 }

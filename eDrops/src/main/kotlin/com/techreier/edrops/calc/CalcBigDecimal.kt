@@ -98,56 +98,57 @@ class CalcBigDecimal : Calc<BigDecimal>() {
         val arg = stack.iterator()
         val x: BigDecimal
         val y: BigDecimal
-        val r = ArrayList<BigDecimal>()
+        val r = arrayOfNulls<BigDecimal>(2)
+        var resultCount = 1
 
         when (operator) {
             Op.ADD -> {
                 y = arg.next() as BigDecimal
                 x = arg.next() as BigDecimal
-                r.add(x.add(y))
+                r[0] = x.add(y)
             }
 
             Op.SUBTRACT -> {
                 y = arg.next() as BigDecimal
                 x = arg.next() as BigDecimal
-                r.add(x.subtract(y))
+                r[0] = x.subtract(y)
             }
 
             Op.MULTIPLY -> {
                 y = arg.next() as BigDecimal
                 x = arg.next() as BigDecimal
-                r.add(x.multiply(y))
+                r[0] = x.multiply(y)
             }
 
             Op.DIVIDE -> {
                 y = arg.next() as BigDecimal
                 x = arg.next() as BigDecimal
-                r.add(x.divide(y, scale, RoundingMode.HALF_UP))
+                r[0] = x.divide(y, scale, RoundingMode.HALF_UP)
             }
 
             Op.NEGATE -> {
                 x = arg.next() as BigDecimal
-                r.add(-x)
+                r[0] = -x
             }
 
             Op.ABS -> {
                 x = arg.next() as BigDecimal
-                r.add(x.abs())
+                r[0] = x.abs()
             }
 
             Op.SIGN -> {
                 x = arg.next() as BigDecimal
-                r.add(BigDecimal.valueOf(x.signum().toLong()))
+                r[0] = BigDecimal.valueOf(x.signum().toLong())
             }
 
             Op.SQR -> {
                 val x = arg.next() as BigDecimal
-                r.add(x * x)
+                r[0] = x * x
             }
 
             Op.SQRT -> {
                 val x = arg.next() as BigDecimal
-                r.add(x.sqrt(MathContext.DECIMAL128)) //TODO verify DECIMAL120
+                r[0] = x.sqrt(MathContext.DECIMAL128) //TODO verify DECIMAL120
             }
 
             Op.POW -> {
@@ -168,7 +169,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
                 } else {
                     rd
                 }
-                r.add(finalRd)
+                r[0] = finalRd
             }
 
             Op.POW10 -> {
@@ -181,13 +182,13 @@ class CalcBigDecimal : Calc<BigDecimal>() {
                     BigDecimal.ONE.movePointLeft(-exp)
                 }
 
-                r.add(result)
+                r[0] = result
             }
 
             Op.LOG10 -> {
                 val x = arg.next() as BigDecimal
                 val logResult = Math.log10(x.toDouble())
-                r.add(BigDecimal.valueOf(logResult))
+                r[0] = BigDecimal.valueOf(logResult)
             }
 
             Op.SUMOF -> {
@@ -196,7 +197,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
                     val x = arg.next() as BigDecimal
                     sum = sum.add(x)
                 }
-                r.add(sum)
+                r[0] = sum
             }
 
             Op.MAX -> {
@@ -204,7 +205,7 @@ class CalcBigDecimal : Calc<BigDecimal>() {
                 repeat(noArgs - 1) {
                     maximum = maximum.max(arg.next() as BigDecimal )
                 }
-                r.add(maximum)
+                r[0] = maximum
             }
 
             Op.MIN -> {
@@ -212,31 +213,35 @@ class CalcBigDecimal : Calc<BigDecimal>() {
                 repeat(noArgs - 1) {
                     minimum = minimum.min(arg.next() as BigDecimal)
                 }
-                r.add(minimum)
+                r[0] = minimum
             }
 
             Op.TRUE -> {
-                r.add(BigDecimal.ONE)
+                r[0] = BigDecimal.ONE
             }
 
             Op.FALSE -> {
-                r.add(BigDecimal.ZERO)
+                r[0] = BigDecimal.ZERO
             }
 
-            Op.REMOVE -> {}
+            Op.REMOVE -> {
+                resultCount = 0
+            }
             Op.YX -> {
-                r.add(arg.next() as BigDecimal)
-                r.add(arg.next() as BigDecimal)
+                r[0] = arg.next() as BigDecimal
+                r[1] = arg.next() as BigDecimal
+                resultCount = 2
             }
 
             in variables, in customVariables -> {
                 val variable = vars[operator]
                 variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
-                r.add(variable)
+                r[0] = variable
             }
 
             else -> {
                 err { "Implementation of ${operator.abbrev} forgotten for ${type.simpleName}." }
+                resultCount = 0
             }
         }
 
@@ -244,8 +249,8 @@ class CalcBigDecimal : Calc<BigDecimal>() {
             stack.removeFirst()
         }
 
-        for (res in r) {
-            stack.addFirst(type.cast(res))
+        for (i in 0 until resultCount) {
+            stack.addFirst(type.cast(r[i]!!))
         }
     }
 }

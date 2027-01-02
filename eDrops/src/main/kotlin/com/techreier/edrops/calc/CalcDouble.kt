@@ -102,245 +102,246 @@ class CalcDouble : Calc<Double>() {
         val x: Double
         val y: Double
         val arg = stack.iterator()
-        val r = ArrayList<Double>()
+        val r = DoubleArray(2)
+        var resultCount = 1
 
         when (operator) {
             Op.ADD -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(x + y)
+                r[0] = x + y
             }
 
             Op.SUBTRACT -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(x - y)
+                r[0] = x - y
             }
 
             Op.MULTIPLY -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(x * y)
+                r[0] = x * y
             }
 
             Op.MODULO -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(x.mod(y))
+                r[0] = x.mod(y)
             }
 
             Op.DIVIDE -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(x / y)
+                r[0] = x / y
             }
 
             Op.GT -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if (x - y > tol(x, y)) TRUE else FALSE)
+                r[0] = if (x - y > tol(x, y)) TRUE else FALSE
             }
 
             Op.LT -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if (y - x > tol(x, y)) TRUE else FALSE)
+                r[0] = if (y - x > tol(x, y)) TRUE else FALSE
             }
 
             Op.GTE -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if (x - y >= -tol(x, y)) TRUE else FALSE)
+                r[0] = if (x - y >= -tol(x, y)) TRUE else FALSE
             }
 
             Op.LTE -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if (y - x >= -tol(x, y)) TRUE else FALSE)
+                r[0] = if (y - x >= -tol(x, y)) TRUE else FALSE
             }
 
             Op.EQ -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if (abs(x - y) <= tol(x, y)) TRUE else FALSE)
+                r[0] = if (abs(x - y) <= tol(x, y)) TRUE else FALSE
             }
 
             Op.NEQ -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if (!(abs(x - y) <= tol(x, y))) TRUE else FALSE)
+                r[0] = if (!(abs(x - y) <= tol(x, y))) TRUE else FALSE
             }
 
 
             Op.AND -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if ((x > 0.5) && (y > 0.5)) TRUE else FALSE)
+                r[0] = if ((x > 0.5) && (y > 0.5)) TRUE else FALSE
             }
 
             Op.OR -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(if ((x > 0.5) || (y > 0.5)) TRUE else FALSE)
+                r[0] = if ((x > 0.5) || (y > 0.5)) TRUE else FALSE
             }
 
             Op.NEGATE -> {
                 x = arg.nextDouble()
-                r.add(-x)
+                r[0] = -x
             }
 
             Op.ABS -> {
                 x = arg.nextDouble()
-                r.add(abs(x))
+                r[0] = abs(x)
             }
 
             Op.SIGN -> {
                 x = arg.nextDouble()
-                r.add(sign(x))
+                r[0] = sign(x)
             }
 
             Op.SQR -> {
                 x = arg.nextDouble()
-                r.add(x * x)
+                r[0] = x * x
             }
 
             Op.SQRT -> {
                 x = arg.nextDouble()
-                r.add(sqrt(x))
+                r[0] = sqrt(x)
             }
 
             Op.POW -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(x.pow(y))
+                r[0] = x.pow(y)
             }
 
             Op.SIN -> {
                 x = arg.nextDouble()
-                if (radians) r.add(sin(x).cleanZero())
-                else r.add(sin(x * DEGREES_TO_RADIANS).cleanZero())
+                if (radians) r[0] = sin(x).cleanZero()
+                else r[0] = sin(x * DEGREES_TO_RADIANS).cleanZero()
             }
 
             Op.ASIN -> {
                 x = arg.nextDouble()
-                if (radians) r.add(asin(x))
-                else r.add(asin(x) * RADIANS_TO_DEGREES)
+                if (radians) r[0] = asin(x)
+                else r[0] = asin(x) * RADIANS_TO_DEGREES
             }
 
             Op.COS -> {
                 x = arg.nextDouble()
-                if (radians) r.add(cos(x).cleanZero())
-                else r.add(cos(x * DEGREES_TO_RADIANS).cleanZero())
+                if (radians) r[0] = cos(x).cleanZero()
+                else r[0] = cos(x * DEGREES_TO_RADIANS).cleanZero()
             }
 
             Op.ACOS -> {
                 x = arg.nextDouble()
-                if (radians) r.add(acos(x))
-                else r.add(acos(x) * RADIANS_TO_DEGREES)
+                if (radians) r[0] = acos(x)
+                else r[0] = acos(x) * RADIANS_TO_DEGREES
             }
 
             Op.TAN -> {
                 x = arg.nextDouble()
-                if (radians) r.add(tan(x).cleanZero())
-                else r.add(tan(x * DEGREES_TO_RADIANS).cleanZero())
+                if (radians) r[0] = tan(x).cleanZero()
+                else r[0] = tan(x * DEGREES_TO_RADIANS).cleanZero()
             }
 
             Op.ATAN -> {
                 x = arg.nextDouble()
-                if (radians) r.add(atan(x))
-                else r.add(atan(x) * RADIANS_TO_DEGREES)
+                if (radians) r[0] = atan(x)
+                else r[0] = atan(x) * RADIANS_TO_DEGREES
             }
 
             Op.RAD -> {
                 x = arg.nextDouble()
-                r.add(x * DEGREES_TO_RADIANS)
+                r[0] = x * DEGREES_TO_RADIANS
             }
 
             Op.DEG -> {
                 x = arg.nextDouble()
-                r.add(x * RADIANS_TO_DEGREES)
+                r[0] = x * RADIANS_TO_DEGREES
             }
 
             Op.EX -> {
                 x = arg.nextDouble()
-                r.add(exp(x))
+                r[0] = exp(x)
             }
 
             Op.LN -> {
                 x = arg.nextDouble()
-                r.add(ln(x))
+                r[0] = ln(x)
             }
 
             Op.LOG10 -> {
                 x = arg.nextDouble()
-                r.add(log10(x))
+                r[0] = log10(x)
             }
 
             Op.LOG2 -> {
                 x = arg.nextDouble()
-                r.add(log2(x))
+                r[0] = log2(x)
             }
 
             Op.POW10 -> {
                 x = arg.nextDouble()
-                r.add(10.0.pow(x))
+                r[0] = 10.0.pow(x)
             }
 
             // Calculate hypotenuse
             Op.HYP -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(hypot(x, y))
+                r[0] = hypot(x, y)
             }
 
             // Right triangle leg from hypotenuse x and leg y: sqrt(x^2 - y^2)
             Op.GYP -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble()
-                r.add(sqrt(x * x - y * y))
+                r[0] = sqrt(x * x - y * y)
             }
 
             Op.PI -> {
-                r.add(PI)
+                r[0] = PI
             }
 
             Op.EULER -> {
-                r.add(E)
+                r[0] = E
             }
 
             Op.C0 -> {
-                r.add(299792458.0)
+                r[0] = 299792458.0
             }
 
             Op.TRUE, Op.ELSE, Op.REPEAT, Op.ENDIF, Op.BREAK -> {
-                r.add(TRUE)
+                r[0] = TRUE
             }
 
             Op.FALSE -> {
-                r.add(FALSE)
+                r[0] = FALSE
             }
 
             Op.NOT -> {
                 x = arg.nextDouble()
-                r.add(if (x > 0.5) FALSE else TRUE)
+                r[0] = if (x > 0.5) FALSE else TRUE
             }
 
             Op.SELECT -> { // Mimics an IF statement
                 val y = arg.nextDouble()
                 val x = arg.nextDouble()
                 val flag = arg.nextDouble()
-                r.add(if (flag > 0.5) x else y)
+                r[0] = if (flag > 0.5) x else y
             }
 
             Op.IF, Op.ELSEIF, Op.UNTIL -> {
                 x = arg.nextDouble()
-                r.add(if (x > 0.5) TRUE else FALSE)
+                r[0] = if (x > 0.5) TRUE else FALSE
             }
 
             Op.CYCLE -> {
                 y = arg.nextDouble()
                 x = arg.nextDouble() + 1
-                r.add(if (y <= EPSILON || x >= y - EPSILON) 0.0 else x)
+                r[0] = if (y <= EPSILON || x >= y - EPSILON) 0.0 else x
 
             }
 
@@ -349,17 +350,17 @@ class CalcDouble : Calc<Double>() {
                     throw CalcException(TOO_MANY_COLUMNS, "$MAX_PRINT_COLUMN_SIZE for ${Op.PRINT.abbrev}")
                 }
                 printRows.add(PrintRow(argList(arg, noArgs)))
-                r.add(TRUE)
+                r[0] = TRUE
             }
 
             Op.LOG -> {
                 logBuffer.append( argList(arg, noArgs).joinToString(colSeparator)).append(rowSeparator)
-                r.add(TRUE)
+                r[0] = TRUE
             }
 
             Op.LOGLINE -> {
                 logBuffer.append(argList(arg, noArgs).joinToString(colSeparator)).append('\n')
-                r.add(TRUE)
+                r[0] = TRUE
             }
 
 
@@ -367,7 +368,7 @@ class CalcDouble : Calc<Double>() {
                 if (noArgs > 2) throw CalcException(TOO_MANY_ARGUMENTS, Op.LOGSEPARATOR.abbrev)
                 rowSeparator = arg.next() as String
                 colSeparator = if (noArgs == 2) arg.next() as String else " "
-                r.add(TRUE)
+                r[0] = TRUE
             }
 
             Op.DECIMALS -> {
@@ -376,22 +377,22 @@ class CalcDouble : Calc<Double>() {
                     " [0..$MAX_DECIMALS] for ${Op.DECIMALS.abbrev}"
                 )
                 decimals = x.roundToInt()
-                r.add(TRUE)
+                r[0] = TRUE
             }
 
             Op.RANDOM -> {
-                r.add(Random.nextDouble())
+                r[0] = Random.nextDouble()
             }
 
             Op.TIME -> {
-                r.add(startTime.elapsedNow().toDouble(DurationUnit.SECONDS))
+                r[0] = startTime.elapsedNow().toDouble(DurationUnit.SECONDS)
             }
 
             Op.SUMOF -> {
-                r.add(0.0)
+                r[0] = 0.0
                 repeat(noArgs) {
                     val x = arg.nextDouble()
-                    r[0] = r.first() + x
+                    r[0] = r[0] + x
                 }
             }
 
@@ -400,7 +401,7 @@ class CalcDouble : Calc<Double>() {
                 repeat(noArgs - 1) {
                     maximum = max(maximum, arg.nextDouble())
                 }
-                r.add(maximum)
+                r[0] = maximum
             }
 
             Op.MIN -> {
@@ -408,19 +409,23 @@ class CalcDouble : Calc<Double>() {
                 repeat(noArgs - 1) {
                     minimum = min(minimum, arg.nextDouble())
                 }
-                r.add(minimum)
+                r[0] = minimum
             }
 
-            Op.REMOVE -> {}
+            Op.REMOVE -> {
+                resultCount = 0
+            }
+
             Op.YX -> {
-                r.add(arg.nextDouble())
-                r.add(arg.nextDouble())
+                r[0] = arg.nextDouble()
+                r[1] = arg.nextDouble()
+                resultCount = 2
             }
 
             in variables, in customVariables -> {
                 val variable = vars[operator]
                 variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
-                r.add(variable)
+                r[0] = variable
             }
 
             is CustomFunction -> {
@@ -446,8 +451,8 @@ class CalcDouble : Calc<Double>() {
             stack.removeFirst()
         }
 
-        for (res in r) {
-            stack.addFirst(res)
+        for (i in 0 until resultCount) {
+            stack.addFirst(r[i])
         }
     }
 
