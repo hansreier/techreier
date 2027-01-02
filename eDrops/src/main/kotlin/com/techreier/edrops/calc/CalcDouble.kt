@@ -94,7 +94,7 @@ class CalcDouble : Calc<Double>() {
     }
 
     override fun enter(number: Number) {
-        stack.addFirst(number.toDouble())
+        stack.addFirst(if (number is Double) number else number.toDouble())
         traceStack { number.toString() }
     }
 
