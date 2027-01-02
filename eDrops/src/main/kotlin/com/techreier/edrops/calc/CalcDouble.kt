@@ -422,7 +422,7 @@ class CalcDouble : Calc<Double>() {
                 resultCount = 2
             }
 
-            in variables, in customVariables -> {
+            is VarOp, in variables -> {
                 val variable = vars[operator]
                 variable ?: throw (CalcException(UNKNOWN_VARIABLE, operator.abbrev))
                 r[0] = variable
